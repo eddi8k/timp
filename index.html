@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timp</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Timp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#6b6b6b;--mid:#8c8c8c;--line:#e4e4e4;--soft:#f2f2f2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--fg:#fff;--mut:#9a9a9a;--mid:#7a7a7a;--line:#2b2b2b;--soft:#1a1a1a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--fg:#fff;--mut:#9a9a9a;--mid:#7a7a7a;--line:#2b2b2b;--soft:#1a1a1a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(88px + env(safe-area-inset-bottom)) env(safe-area-inset-left);font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:16px 20px}
+h1{font-size:28px;letter-spacing:-.4px;margin:4px 0 12px}
+h2{font-size:17px;margin:32px 0 4px}
+button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0;font-variant-numeric:inherit}
+button{cursor:pointer;touch-action:manipulation}
+input,select{min-width:0;max-width:100%;width:100%;-webkit-appearance:none;appearance:none;border-radius:0}
+input::placeholder{color:var(--mut);opacity:1}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input:not([type=checkbox]):focus-visible{outline:0}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row>:first-child{min-width:0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.cols b{display:block;font-weight:600}
+.ic{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.mnav{margin:0 -12px;font-weight:600}
+.btn,.btn2{display:block;width:100%;border-radius:10px;padding:13px;font-weight:600;margin-top:10px}
+.btn{background:var(--fg);color:var(--bg)}
+.btn2{border:1px solid var(--mid)}
+.pair{display:flex;gap:10px}
+.pair .btn{flex:1}.pair .btn2{flex:none;width:auto;padding:13px 20px}
+.act{font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px;flex:none}
+.done{color:var(--mut)}
+input[type=checkbox]{width:24px;height:24px;flex:none;border:2px solid var(--mid);border-radius:6px;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{border-color:var(--fg);background:var(--fg)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1.5px) rotate(45deg)}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);min-height:50px}
+.fld span{flex:none}
+.fld input:not([type=checkbox]){text-align:right;height:48px;font-weight:600}
+.fld input::placeholder{font-weight:400}
+.fld select{flex:1;height:48px;text-align:right;text-align-last:right;text-overflow:ellipsis;font-weight:600;cursor:pointer}
+.fld option{color:#000;background:#fff}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 4px;border-radius:8px;color:var(--mut);font-size:15px}
+.seg .on{background:var(--fg);color:var(--bg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);border-radius:20px;padding:0 14px;min-height:40px;font-size:15px}
+.chips .on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+/* Timer */
+#ring{position:relative;width:min(72vw,276px,46vh);min-width:210px;aspect-ratio:1;margin:24px auto 16px;display:grid;place-items:center;text-align:center}
+#ring>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{stroke:var(--line);stroke-width:2.4}
+#ring circle+circle{stroke:var(--fg);stroke-linecap:butt}
+#clock,#mins{display:block;margin:20px auto 0;font-size:64px;line-height:70px;height:70px;font-weight:700;letter-spacing:-2px;text-align:center}
+#mins{width:150px;border-bottom:2px solid var(--fg)}
+#adj{display:flex;align-items:center;justify-content:center;min-height:44px}
+#ring.run #adj button{display:none}#ring.run #clock{cursor:default}
+#clock.long{font-size:52px}
+#dots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+#dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+#dots .on{background:var(--fg)}
+/* Sarcini */
+.task{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.task .c{display:grid;place-items:center;width:40px;height:48px;margin-left:-8px;flex:none;cursor:pointer}
+.task .t{flex:1;min-width:0;min-height:48px;padding:8px 0 8px 4px;text-align:left;overflow-wrap:anywhere}
+.task .t .sm{display:block}
+details{margin-top:24px}
+summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:6px;height:6px;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 0 0 8px}
+details[open] summary::after{transform:rotate(225deg);margin-top:3px}
+/* Plan */
+.pd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border-top:1px solid var(--line);padding:6px 0;min-height:60px}
+.pd .n{text-align:center;margin-left:-8px;font-size:14px;color:var(--mut);padding-top:3px}
+.pd .n b{display:grid;place-items:center;width:28px;height:28px;margin:0 auto;border-radius:50%;font-size:16px;color:var(--fg)}
+.pd.past .n b{color:var(--mut)}
+.pd.now .n b{background:var(--fg);color:var(--bg)}
+.pd .task{border:0;margin-left:8px}
+.pd .ic{margin-right:-12px;color:var(--mut)}
+/* Obiceiuri */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.wk span{font-size:14px;color:var(--mut)}
+.wk .now{color:var(--fg);font-weight:700}
+.hb{border-top:1px solid var(--line);padding:4px 0 8px}
+.hb .h{flex:1;text-align:left;min-height:48px;padding:6px 0;min-width:0;overflow-wrap:anywhere}
+.hb .h .sm{display:block}
+.wk button{width:100%;height:44px;display:grid;place-items:center}
+.wk i{width:32px;height:32px;border-radius:50%;border:2px solid var(--mid);display:grid;place-items:center;color:var(--bg)}
+.wk .on i{background:var(--fg);border-color:var(--fg)}
+.wk button:not(.on) svg{display:none}
+.wk button:disabled{cursor:default}.wk button:disabled i{border:0;background:var(--soft)}
+/* Meniu, formular, mesaje */
+@media(max-width:350px){nav [data-t]{font-size:13px!important}}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 58px repeat(2,minmax(0,1fr));align-items:center;justify-items:center;max-width:560px;margin:0 auto;height:64px}
+nav [data-t]{width:100%;height:100%;color:var(--mut);font-size:14px}
+nav .on{color:var(--fg);font-weight:700}
+#add{width:50px;height:50px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center}
+#add:active{transform:scale(.94)}
+#sheet{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:hidden auto;overscroll-behavior:contain}
+@media (prefers-reduced-motion:no-preference){#sheet{animation:up .22s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+#f{max-width:560px;margin:0 auto;padding:0 20px calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.head{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:env(safe-area-inset-top);min-height:calc(56px + env(safe-area-inset-top))}
+.head button{min-height:44px;flex:1;text-align:left}
+.head #save{text-align:right;font-weight:700}
+#ft2{font-size:24px;font-weight:700;letter-spacing:-.4px;height:60px;border-bottom:1px solid var(--line)}
+.err{font-weight:600;margin-top:-6px}
+input[type=date],input[type=time]{width:auto;min-width:9em;display:flex;align-items:center;justify-content:flex-end}
+input::-webkit-date-and-time-value{text-align:right}
+/* O oră necompletată arată în unele browsere ca una aleasă, așa că scriem noi „fără” */
+#fhl{position:relative}
+.nul:not(:focus-within) input{opacity:0}
+.nul:not(:focus-within)::after{content:"fără";position:absolute;right:0;color:var(--mut);pointer-events:none}
+#toast{position:fixed;z-index:12;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:12px;padding:6px 16px;min-height:52px}
+#toast button{font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px;flex:none}
+</style>
+</head>
+<body>
+<main>
+<section id="timer">
+ <div class="row"><span class="mut sm" id="date"></span><button class="ic" data-t="set" aria-label="Setări" style="margin-right:-12px"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+ <div class="seg" id="md"><button data-v="focus">Focus</button><button data-v="short">Pauză</button><button data-v="long">Pauză lungă</button></div>
+ <div id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle id="arc" cx="50" cy="50" r="48" pathLength="1"/></svg><div>
+  <button id="clock" title="Schimbă durata"></button><input id="mins" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" aria-label="Durata în minute" hidden>
+  <div id="adj"><button class="ic" data-j="-1" aria-label="Mai puține minute"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span class="mut sm" id="sub"></span><button class="ic" data-j="1" aria-label="Mai multe minute"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+ </div></div>
+ <div id="dots"></div>
+ <div class="pair" id="ctl"></div>
+ <div class="fld" style="margin-top:14px"><span>Lucrez la</span><select id="task" aria-label="Sarcina la care lucrezi"></select><button class="act" id="tdone">Gata</button></div>
+ <div class="cols" id="st"></div>
+</section>
+<section id="todo" hidden>
+ <h1>Sarcini</h1>
+ <form id="tf" class="fld"><input id="ti" style="text-align:left;font-weight:400" placeholder="Adaugă o sarcină" aria-label="Sarcină nouă" autocomplete="off" enterkeyhint="done" maxlength="200"><button class="act">Adaugă</button></form>
+ <div id="tl"></div>
+</section>
+<section id="plan" hidden>
+ <h1>Plan</h1>
+ <div class="row mnav"></div>
+ <div id="pl"></div>
+</section>
+<section id="hab" hidden>
+ <h1>Obiceiuri</h1>
+ <div class="row mnav"></div>
+ <div id="hl"></div>
+</section>
+<section id="set" hidden>
+ <h1>Setări</h1>
+ <label class="fld"><span>Focus, minute</span><input data-k="focus" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld"><span>Pauză, minute</span><input data-k="short" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld"><span>Pauză lungă, minute</span><input data-k="long" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld"><span>Sesiuni până la pauza lungă</span><input data-k="every" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld"><span>Pauza pornește singură</span><input type="checkbox" data-c="auto"></label>
+ <label class="fld"><span>Sunet la final</span><input type="checkbox" data-c="sound"></label>
+ <label class="fld"><span>Ecranul rămâne aprins</span><input type="checkbox" data-c="awake"></label>
+ <p class="mut sm" style="margin-top:12px">Timerul sună doar cu aplicația deschisă pe ecran. Dacă blochezi telefonul, timpul se socotește corect, dar nu se aude nimic la final.</p>
+ <div id="bk">
+  <h2>Backup</h2>
+  <p class="mut sm" id="lb"></p>
+  <button class="btn" id="eb">Exportă backup</button>
+  <button class="btn2" id="ib">Importă backup</button>
+  <input type="file" id="imp" accept=".json,application/json" hidden>
+ </div>
+ <button class="act mut" id="wipe" style="margin-top:20px">Șterge toate datele</button>
+ <p class="mut sm">Versiunea 1</p>
+</section>
+</main>
+<nav><div>
+ <button data-t="timer" class="on">Timer</button><button data-t="todo">Sarcini</button>
+ <button id="add" aria-label="Adaugă"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+ <button data-t="plan">Plan</button><button data-t="hab">Obiceiuri</button>
+</div></nav>
+<div id="toast" class="row" role="status" hidden><span id="tm"></span><button id="tb"></button></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="ft" hidden>
+<form id="f" novalidate>
+ <div class="row head"><button type="button" id="cancel">Anulează</button><b id="ft"></b><button id="save">Salvează</button></div>
+ <div class="seg" id="fk"><button type="button" data-v="task">Sarcină</button><button type="button" data-v="habit">Obicei</button></div>
+ <input id="ft2" autocomplete="off" maxlength="200" enterkeyhint="done">
+ <p class="err" id="fe" role="alert" hidden></p>
+ <div id="fT">
+  <div class="chips" id="fch"></div>
+  <label class="fld fw" style="margin-top:6px"><span>Data</span><input id="fd" type="date"></label>
+  <label class="fld fw" id="fhl"><span>Ora</span><input id="fh" type="time"></label>
+ </div>
+ <div id="fH"><p class="mut sm" style="margin-bottom:8px">De câte ori pe săptămână</p><div class="seg" id="fg"></div></div>
+ <div><button type="button" class="btn" id="foc">Începe o sesiune de focus</button><button type="button" class="btn2" id="del"></button></div>
+</form>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---- Stocare: totul stă în IndexedDB, pe telefon. iOS mai închide conexiunea în fundal, așa că o redeschidem o dată. ---- */
+let db;
+const open=()=>db=new Promise((ok,no)=>{const r=indexedDB.open('timp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{r.result.onclose=()=>db=null;ok(r.result)};r.onerror=()=>no(r.error)});
+async function store(mode,fn){for(let i=0;;i++)try{const d=await(db||open());return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q);t.onerror=t.onabort=()=>no(t.error)})}catch(e){db=null;if(i)throw e}}
+const KEYS=['tasks','habits','log','set','timer'];
+const load=async()=>Object.fromEntries((await store('readonly',s=>KEYS.map(k=>[k,s.get(k)]))).map(([k,q])=>[k,q.result]));
+// Ecranul se schimbă imediat, iar scrierea merge în urma lui. Dacă nu reușește, spunem.
+function save(p){if(!ready)return;Object.assign(S,p);render();store('readwrite',s=>{for(const k in p)s.put(p[k],k)}).catch(e=>{console.error(e);toast('Nu s-a salvat. Închide aplicația și deschide-o din nou.')})}
+
+/* ---- Date și formate ---- */
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date()),at=d=>new Date(d+'T12:00');
+const addD=(d,n)=>{const x=at(d);x.setDate(x.getDate()+n);return ymd(x)},monday=d=>addD(d,-((at(d).getDay()+6)%7));
+const cap=s=>s[0].toUpperCase()+s.slice(1),fmt=(d,o)=>at(d).toLocaleDateString('ro-RO',o);
+const WD=['L','Ma','Mi','J','V','S','D'];
+const dName=d=>d===today()?'Azi':d===addD(today(),1)?'Mâine':d===addD(today(),-1)?'Ieri':cap(fmt(d,{weekday:'long',day:'numeric',month:'long'}));
+const wName=w=>{const e=addD(w,6),m=d=>fmt(d,{month:'long'}),n=d=>+d.slice(8);return w.slice(0,7)===e.slice(0,7)?`${n(w)}–${n(e)} ${m(w)}`:`${n(w)} ${fmt(w,{month:'short'})} – ${n(e)} ${fmt(e,{month:'short'})}`};
+const cnt=(n,one,many)=>n===1?one:n+(n===0||n%100>0&&n%100<20?' ':' de ')+many;
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const SET={focus:25,short:5,long:15,every:4,auto:true,sound:true,awake:true},LIM={focus:[1,180],short:[1,60],long:[1,120],every:[2,10]};
+const DAY=/^\d{4}-\d\d-\d\d$/;
+function norm(d){const set={...SET,...d.set};for(const k in LIM)if(!(set[k]>=LIM[k][0]&&set[k]<=LIM[k][1]))set[k]=SET[k];
+ return{tasks:(d.tasks||[]).filter(t=>t&&t.id&&t.text),habits:(d.habits||[]).filter(h=>h&&h.id&&h.name&&h.goal>0).map(h=>({...h,days:h.days||{}})),log:(d.log||[]).filter(l=>l&&DAY.test(l.d)&&l.min>0),set,
+  timer:{mode:'focus',end:0,left:0,len:0,task:'',n:0,day:'',...d.timer}}}
+let S=norm({}),ready=false,tab='timer',week=monday(today()),seen=today(),edit=null,F={},fresh=false;
+
+/* ---- Timer. Ținem minte ora la care se termină, nu secundele, deci merge corect și dacă telefonul adoarme. ---- */
+const MIN=60000,full=(m=S.timer.mode)=>S.set[m]*MIN;
+const T=p=>save({timer:{...S.timer,...p}});
+const idle=()=>!S.timer.end&&!S.timer.left;
+function start(){const t=S.timer,left=t.left||full();unlock();T({end:Date.now()+left,left:0,len:t.left?t.len:full()});ringAt(left/1000);lock()}
+function pause(){hush();T({left:Math.max(1000,S.timer.end-Date.now()),end:0});lock()}
+// Oprește ce rulează. Dacă ai lucrat măcar un minut, poți nota timpul.
+function stop(mode){
+ const t=S.timer,m=t.mode==='focus'&&!idle()?Math.floor((t.len-(t.end?t.end-Date.now():t.left))/MIN):0;
+ hush();T({mode,end:0,left:0});lock();
+ if(m>0)toast(`Sesiunea a fost oprită după ${dur(m)}.`,'Notează timpul',()=>save({log:[...S.log,{ts:Date.now(),d:today(),min:m,task:t.task,part:true}]}))}
+function finish(){
+ let t={...S.timer},log=S.log,first=null;const late=Date.now()-t.end;
+ while(t.end&&t.end<=Date.now()){const e=t.end;first??={mode:t.mode,e};
+  if(t.mode==='focus'){log=[...log,{ts:e,d:ymd(new Date(e)),min:Math.round(t.len/MIN),task:t.task}];
+   const n=t.n+1,mode=n%S.set.every?'short':'long';t={...t,n,day:ymd(new Date(e)),mode,left:0,len:full(mode),end:S.set.auto?e+full(mode):0}}
+  else t={...t,n:t.mode==='long'?0:t.n,mode:'focus',end:0,left:0}}
+ save({timer:t,log});
+ if(late<3000){if(!rang())ringAt(0);q=[];toast(first.mode==='focus'?`Gata sesiunea. Urmează ${S.set[t.mode]} min de pauză.`:'Gata pauza.')}
+ else{hush();toast(first.mode==='focus'?`Sesiunea s-a terminat la ${hm(first.e)}.`:`Pauza s-a terminat la ${hm(first.e)}.`)}
+ if(t.end)ringAt((t.end-Date.now())/1000);lock()}
+function paint(){
+ const t=S.timer,len=idle()?full():t.len,left=t.end?Math.max(0,t.end-Date.now()):t.left||len,s=Math.ceil(left/1000),c=pad(Math.floor(s/60))+':'+pad(s%60);
+ if($('#clock').textContent!==c){$('#clock').textContent=c;$('#clock').className=s>=6000?'long':''}
+ $('#arc').style.strokeDasharray=left<len?left/len+' 1':'none';
+ document.title=idle()?'Timp':c+' '+(t.mode==='focus'?'Focus':'Pauză')}
+setInterval(()=>{if(!ready)return;if(S.timer.end){if(Date.now()>=S.timer.end)finish();else paint()}if(seen!==today())day()},250);
+
+// Sunetul e programat din start pe ceasul audio, ca să sune la timp și când pagina e în alt tab.
+let ac,q=[],qt=0;
+function unlock(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+function hush(){q.forEach(o=>{try{o.stop()}catch{}});q=[]}
+const rang=()=>q.length>0&&ac.state==='running'&&ac.currentTime>=qt-.3;
+function ringAt(sec){hush();if(!S.set.sound||!ac)return;qt=ac.currentTime+sec;
+ [660,880,1100].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),b=qt+.05+i*.32;o.frequency.value=hz;g.gain.setValueAtTime(0,b);g.gain.linearRampToValueAtTime(.35,b+.02);g.gain.exponentialRampToValueAtTime(.001,b+.9);o.connect(g).connect(ac.destination);o.start(b);o.stop(b+1);q.push(o)})}
+let wl=null,asking=false;
+async function lock(){const want=()=>S.set.awake&&S.timer.end&&!document.hidden;
+ if(want()&&!wl&&!asking&&navigator.wakeLock){asking=true;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}catch{}asking=false}
+ if(!want()&&wl){wl.release().catch(()=>{});wl=null}}
+
+/* ---- Ecrane ---- */
+const ARR=d=>`<svg width="20" height="20" viewBox="0 0 20 20"><path d="${d<0?'M12.5 4l-6 6 6 6':'M7.5 4l6 6-6 6'}"/></svg>`;
+const pick=(id,v)=>$$(id+' button').forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+const byTime=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'99').localeCompare(b.time||'99')||a.ts-b.ts;
+const pending=()=>S.tasks.filter(t=>!t.done).sort(byTime);
+function renderTimer(){
+ const t=S.timer,f=t.mode==='focus';$('#date').textContent=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}));pick('#md',t.mode);
+ $('#sub').textContent=t.end?'până la '+hm(t.end):t.left?'întrerupt':f?`sesiunea ${t.n%S.set.every+1} din ${S.set.every}`:'ia o pauză';
+ const k=t.mode==='long'?S.set.every:t.n%S.set.every;$('#dots').innerHTML=Array.from({length:S.set.every},(_,i)=>`<i${i<k?' class="on"':''}></i>`).join('');
+ $('#ring').className=idle()?'':'run';
+ const ctl=t.end?`<button class="btn" data-a="pause">Întrerupe</button><button class="btn2" data-a="stop">${f?'Renunță':'Sari peste'}</button>`:t.left?`<button class="btn" data-a="start">Continuă</button><button class="btn2" data-a="stop">${f?'Renunță':'Sari peste'}</button>`:`<button class="btn" data-a="start">${f?'Începe':'Începe pauza'}</button>`+(f?'':'<button class="btn2" data-a="stop">Sari peste</button>');
+ if($('#ctl').dataset.h!==ctl){$('#ctl').innerHTML=ctl;$('#ctl').dataset.h=ctl}
+ const o=pending(),d=today(),opt=(l,a)=>a.length?`<optgroup label="${l}">${a.map(x=>`<option value="${esc(x.id)}"${x.id===t.task?' selected':''}>${esc(x.text)}</option>`).join('')}</optgroup>`:'';
+ if($('#task')!==document.activeElement)$('#task').innerHTML=`<option value="">${o.length?'nimic anume':'nicio sarcină încă'}</option>`+opt('Azi',o.filter(x=>x.date&&x.date<=d))+opt('Mai târziu',o.filter(x=>x.date>d))+opt('Oricând',o.filter(x=>!x.date));
+ $('#tdone').hidden=!t.task;
+ const sum=a=>a.reduce((s,l)=>s+l.min,0),td=S.log.filter(l=>l.d===d),w=monday(d);
+ $('#st').innerHTML=[['Sesiuni azi',td.filter(l=>!l.part).length],['Focus azi',dur(sum(td))],['Săptămâna asta',dur(sum(S.log.filter(l=>l.d>=w)))]].map(([l,v])=>`<div><span class="mut sm">${l}</span><b>${v}</b></div>`).join('');
+ paint()}
+
+function row(t,where){
+ const n=S.log.filter(l=>l.task===t.id&&!l.part).length;
+ const sub=[where==='list'&&t.date&&t.date!==today()?dName(t.date):'',t.time,n?cnt(n,'o sesiune','sesiuni'):''].filter(Boolean).join(', ');
+ return`<div class="task"><label class="c"><input type="checkbox" data-done="${esc(t.id)}"${t.done?' checked':''} aria-label="Gata: ${esc(t.text)}"></label><button class="t${t.done?' done':''}" data-task="${esc(t.id)}">${esc(t.text)}${sub?`<span class="mut sm">${sub}</span>`:''}</button></div>`}
+function renderTodo(){
+ const d=today(),o=pending(),late=o.filter(t=>t.date&&t.date<d),fin=S.tasks.filter(t=>t.done&&t.done>addD(d,-7)).sort((a,b)=>b.done.localeCompare(a.done)||b.ts-a.ts),op=$('#tl details')?.open;
+ const g=(l,a,x='')=>a.length?`<div class="row"><h2>${l}</h2>${x}</div>${a.map(t=>row(t,'list')).join('')}`:'';
+ $('#tl').innerHTML=(o.length?g('Restante',late,'<button class="act" data-a="late" style="margin:20px 0 -8px">Mută pe azi</button>')+g('Azi',o.filter(t=>t.date===d))+g('Urmează',o.filter(t=>t.date>d))+g('Oricând',o.filter(t=>!t.date))
+  :`<p class="mut" style="padding:20px 0">${S.tasks.length?'Ai terminat tot.':'Scrie sus ce ai de făcut. Dacă apeși apoi pe sarcină, îi poți pune o zi și o oră, iar ea apare și în Plan.'}</p>`)
+  +(fin.length?`<details${op?' open':''}><summary>Terminate în ultimele 7 zile: ${fin.length}</summary>${fin.map(t=>row(t,'list')).join('')}</details>`:'')}
+function renderPlan(){
+ const d=today();$('#pl').innerHTML=WD.map((l,i)=>{const x=addD(week,i),a=S.tasks.filter(t=>t.date===x).sort(byTime);
+  return`<div class="pd${x===d?' now':x<d?' past':''}"><div class="n">${l}<b>${+x.slice(8)}</b></div><div>${a.map(t=>row(t,'plan')).join('')}</div><button class="ic" data-day="${x}" aria-label="Adaugă ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`}).join('')}
+const inWeek=(h,w)=>WD.reduce((s,_,i)=>s+(h.days[addD(w,i)]?1:0),0);
+function streak(h){let n=0;
+ if(h.goal>6){let x=today();if(!h.days[x])x=addD(x,-1);while(h.days[x]){n++;x=addD(x,-1)}return n>1?cnt(n,'','zile')+' la rând':''}
+ let w=monday(today());if(inWeek(h,w)<h.goal)w=addD(w,-7);while(inWeek(h,w)>=h.goal){n++;w=addD(w,-7)}return n>1?cnt(n,'','săptămâni')+' la rând':''}
+function renderHab(){
+ const d=today(),ds=WD.map((_,i)=>addD(week,i));
+ $('#hl').innerHTML=S.habits.length?`<div class="wk" style="padding:4px 0 8px" aria-hidden="true">${WD.map((l,i)=>`<span${ds[i]===d?' class="now"':''}>${l}</span>`).join('')}</div>`+S.habits.map(h=>{const s=streak(h);
+  return`<div class="hb"><div class="row"><button class="h" data-habit="${esc(h.id)}">${esc(h.name)}${s?`<span class="mut sm">${s}</span>`:''}</button><span class="${inWeek(h,week)>=h.goal?'':'mut'}" style="font-weight:600">${inWeek(h,week)}/${h.goal}</span></div><div class="wk">${ds.map(x=>`<button data-h="${esc(h.id)}" data-d="${x}"${h.days[x]?' class="on"':''}${x>d?' disabled':''} aria-pressed="${!!h.days[x]}" aria-label="${esc(h.name)}, ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><i><svg width="16" height="16" viewBox="0 0 16 16" stroke-width="2.4"><path d="M3.5 8.5l3 3 6-7"/></svg></i></button>`).join('')}</div></div>`}).join('')
+  :'<p class="mut" style="padding:20px 0">Apasă + ca să adaugi un obicei, de exemplu „Citit” de 5 ori pe săptămână. Apoi bifezi aici zilele în care l-ai făcut.</p>'}
+function renderNav(){const lim=tab==='hab'&&week>=monday(today());$$('.mnav').forEach(e=>e.innerHTML=`<button class="ic" data-m="-7" aria-label="Săptămâna anterioară">${ARR(-1)}</button><span aria-live="polite">${wName(week)}</span><button class="ic" data-m="7" aria-label="Săptămâna următoare"${lim?' style="visibility:hidden"':''}>${ARR(1)}</button>`)}
+function renderSet(){
+ $$('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=S.set[i.dataset.k]});$$('[data-c]').forEach(i=>i.checked=S.set[i.dataset.c]);
+ $('#lb').textContent='Datele stau doar pe telefon. Exportă un backup o dată pe lună și păstrează fișierul în altă parte. '+(S.set.lastBackup?'Ultimul backup: '+fmt(S.set.lastBackup,{day:'numeric',month:'long',year:'numeric'})+'.':'Încă n-ai făcut niciunul.')}
+function render(){({timer:renderTimer,todo:renderTodo,plan:renderPlan,hab:renderHab,set:renderSet})[tab]();if(tab!=='timer')paint();renderNav()}
+function go(t){tab=t;week=monday(today());$$('nav [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});$$('main>section').forEach(s=>s.hidden=s.id!==t);render();scrollTo(0,0)}
+let tt;function toast(msg,label,fn){clearTimeout(tt);const b=$('#tb');$('#tm').textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('#toast').hidden=true;fn()};$('#toast').hidden=false;tt=setTimeout(()=>$('#toast').hidden=true,7000)}
+
+/* ---- Sarcini și obiceiuri ---- */
+const free=id=>S.timer.task===id?{timer:{...S.timer,task:''}}:{};
+function check(id,on){const t=S.tasks.find(x=>x.id===id);if(!t)return;const old=S.timer.task;
+ save({tasks:S.tasks.map(x=>x.id===id?{...x,done:on?today():''}:x),...(on?free(id):{})});
+ if(on)toast('Gata: '+(t.text.length>40?t.text.slice(0,38)+'…':t.text),'Anulează',()=>{check(id,false);if(old===id)T({task:id})})}
+function openF(kind,x,pre={}){
+ edit=x||null;const v=x||pre;F={kind,date:v.date||'',goal:v.goal||7};
+ $('#ft').textContent=x?'Editează':'Adaugă';$('#fk').hidden=!!x;$('#ft2').value=v.text||v.name||'';$('#fh').value=v.time||'';
+ $('#foc').hidden=!x||kind!=='task'||!!x.done;$('#del').hidden=!x;$('#del').textContent=kind==='task'?'Șterge sarcina':'Șterge obiceiul';$('#fe').hidden=true;$('#toast').hidden=true;
+ syncF();$('main').inert=$('nav').inert=true;$('#sheet').hidden=false;$('#sheet').scrollTop=0;if(!x)$('#ft2').focus()}
+function syncF(){
+ const k=F.kind==='task',d=today();pick('#fk',F.kind);$('#fT').hidden=!k;$('#fH').hidden=k;$('#ft2').placeholder=k?'Ce ai de făcut?':'Ce vrei să faci des?';$('#ft2').setAttribute('aria-label',k?'Sarcina':'Obiceiul');
+ $('#fd').value=F.date;$$('.fw').forEach(e=>e.hidden=!F.date);$('#fhl').classList.toggle('nul',!$('#fh').value);const m=addD(d,1),on=!F.date?3:F.date===d?0:F.date===m?1:2;
+ $('#fch').innerHTML=[['Azi',d],['Mâine',m],['Altă zi',addD(d,2)],['Oricând','']].map(([l,v],i)=>`<button type="button" data-v="${v}" aria-pressed="${i===on}"${i===on?' class="on"':''}>${l}</button>`).join('');
+ $('#fg').innerHTML=WD.map((_,i)=>`<button type="button" data-v="${i+1}">${i+1}</button>`).join('');pick('#fg',F.goal)}
+function closeF(){document.activeElement?.blur();$('#sheet').hidden=true;$('main').inert=$('nav').inert=false;if(fresh)location.reload()}
+function keep(){
+ const v=$('#ft2').value.trim(),k=F.kind==='task';if(!v){$('#fe').textContent=k?'Scrie ce ai de făcut.':'Scrie numele obiceiului.';$('#fe').hidden=false;$('#ft2').focus();return}
+ const time=F.date?$('#fh').value:'',base=edit||{id:uid(),ts:Date.now()},put=(a,x)=>edit?a.map(y=>y.id===x.id?x:y):[...a,x];
+ if(k){const date=F.date,t={done:'',...base,text:v,date,time};save({tasks:put(S.tasks,t)});if(tab==='plan'&&date){week=monday(date);render()}return t}
+ const h={days:{},...base,name:v,goal:F.goal};save({habits:put(S.habits,h)});return h}
+$('#f').onsubmit=e=>{e.preventDefault();const n=!edit,k=F.kind,x=keep();if(!x)return;closeF();if(n&&k==='habit'&&tab!=='hab')go('hab');else if(n&&k==='task'&&(tab==='hab'||tab==='set'))go(x.date?'plan':'todo')};
+$('#foc').onclick=()=>{const t=keep();if(!t)return;closeF();go('timer');if(S.timer.mode!=='focus')stop('focus');T({task:t.id});if(!S.timer.end)start()};
+$('#del').onclick=()=>{const x=edit,k=F.kind==='task'?'tasks':'habits',old=S[k],tk=S.timer.task;closeF();save({[k]:old.filter(y=>y.id!==x.id),...free(x.id)});
+ toast(k==='tasks'?'Sarcina a fost ștearsă.':'Obiceiul a fost șters.','Anulează',()=>{save({[k]:[...S[k],x].sort((a,b)=>a.ts-b.ts)});if(tk===x.id)T({task:tk})})};
+$('#cancel').onclick=closeF;
+$('#ft2').oninput=()=>$('#fe').hidden=true;
+$('#fk').onclick=e=>{const v=e.target.dataset.v;if(v){F.kind=v;$('#fe').hidden=true;syncF()}};
+$('#fch').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;F.date=v;if(!v)$('#fh').value='';syncF()};
+$('#fh').oninput=syncF;
+$('#fd').onchange=e=>{if(e.target.value)F.date=e.target.value;syncF()};
+$('#fg').onclick=e=>{const v=e.target.dataset.v;if(v){F.goal=+v;pick('#fg',v)}};
+
+/* ---- Durata, reglată direct de pe ecranul timerului ---- */
+const setMin=(k,v)=>save({set:{...S.set,[k]:Math.min(LIM[k][1],Math.max(LIM[k][0],v))}});
+// Pauza scurtă merge din minut în minut, restul din 5 în 5; sub 5 minute tot din minut în minut.
+function nudge(j){const k=S.timer.mode,v=S.set[k];if(!idle())return;setMin(k,k==='short'||(j<0?v<=5:v<5)?v+j:(j>0?Math.floor(v/5)+1:Math.ceil(v/5)-1)*5)}
+$('#clock').onclick=()=>{if(!idle())return;const i=$('#mins');i.value=S.set[S.timer.mode];$('#clock').hidden=true;i.hidden=false;i.focus();i.select()};
+$('#mins').onblur=()=>{const i=$('#mins'),v=Math.round(+i.value.replace(',','.'));i.hidden=true;$('#clock').hidden=false;if(v>0&&idle())setMin(S.timer.mode,v)};
+$('#mins').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+
+/* ---- Acțiuni ---- */
+const ACT={start,pause,stop:()=>{const f=S.timer.mode==='focus';if(!f&&S.timer.mode==='long')S.timer={...S.timer,n:0};stop('focus')},
+ late:()=>{const d=today(),old=S.tasks;save({tasks:old.map(t=>!t.done&&t.date&&t.date<d?{...t,date:d}:t)});toast('Restanțele sunt acum pe azi.','Anulează',()=>save({tasks:old}))}};
+document.addEventListener('click',e=>{
+ if(S.timer.end&&S.set.sound&&(!ac||ac.state!=='running')){unlock();if(!q.length)ringAt(Math.max(0,S.timer.end-Date.now())/1000)}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t)go(d.t);else if(d.m){week=addD(week,+d.m);render()}else if(d.a)ACT[d.a]();else if(d.j)nudge(+d.j);
+ else if(d.task){const t=S.tasks.find(x=>x.id===d.task);if(t)openF('task',t)}
+ else if(d.day)openF('task',null,{date:d.day});
+ else if(d.habit){const h=S.habits.find(x=>x.id===d.habit);if(h)openF('habit',h)}
+ else if(d.h)save({habits:S.habits.map(h=>{if(h.id!==d.h)return h;const days={...h.days};if(days[d.d])delete days[d.d];else days[d.d]=1;return{...h,days}})})});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.done)check(d.done,e.target.checked);
+ else if(d.c){save({set:{...S.set,[d.c]:e.target.checked}});if(d.c==='awake')lock();if(d.c==='sound'){if(!e.target.checked)hush();else{unlock();ringAt(0);q=[];if(S.timer.end)ringAt((S.timer.end-Date.now())/1000)}}}});
+$('#md').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==S.timer.mode)idle()?T({mode:v}):stop(v)};
+$('#add').onclick=()=>openF(tab==='hab'?'habit':'task',null,tab==='plan'?{date:week<=today()&&today()<=addD(week,6)?today():week}:{});
+$('#task').onchange=e=>{const v=e.target.value;e.target.blur();T({task:v})};
+$('#tdone').onclick=()=>check(S.timer.task,true);
+$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;$('#ti').value='';const id=uid();save({tasks:[...S.tasks,{id,ts:Date.now(),text:v,date:'',time:'',done:''}]});
+ toast('Adăugată la Oricând.','Pune-o azi',()=>save({tasks:S.tasks.map(t=>t.id===id?{...t,date:today()}:t)}))};
+$$('[data-k]').forEach(i=>{i.oninput=()=>{const k=i.dataset.k,v=Math.round(+i.value.replace(',','.'));if(v>=LIM[k][0]&&v<=LIM[k][1])save({set:{...S.set,[k]:v}})};i.onblur=()=>setTimeout(renderSet)});
+
+/* ---- Backup ---- */
+async function out(name,text,type){
+ const file=new File([text],name,{type});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true}
+$('#eb').onclick=async()=>{const{tasks,habits,log,set}=S;if(await out(`timp-backup-${today()}.json`,JSON.stringify({app:'timp',v:1,tasks,habits,log,set}),'application/json'))save({set:{...S.set,lastBackup:today()}})};
+$('#ib').onclick=()=>$('#imp').click();
+$('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+ try{d=JSON.parse(await f.text());if(d.app!=='timp')throw 0;d=norm(d)}catch{return toast('Fișierul nu e un backup al aplicației Timp.')}
+ toast(`Înlocuiești tot ce ai acum cu backup-ul (${cnt(d.tasks.length,'o sarcină','sarcini')}, ${cnt(d.habits.length,'un obicei','obiceiuri')})?`,'Înlocuiește',()=>{hush();save(d);lock();toast('Backup importat.')})};
+$('#wipe').onclick=()=>toast('Ștergi toate datele? Nu se poate anula.','Șterge tot',()=>{hush();save(norm({}));lock();toast('Datele au fost șterse.')});
+if(window.top!==window)$('#bk').hidden=true;
+
+/* ---- Pornire ---- */
+function day(){if(week===monday(seen))week=monday(today());seen=today();if(idle()&&S.timer.day!==seen&&S.timer.n)T({n:0,mode:'focus'});else render()}
+// Cât timp datele nu s-au citit, save() refuză să scrie, ca să nu le suprascrie.
+async function wake(){try{const d=await load();S=norm(d);ready=true;if(!Object.values(d).some(Boolean)&&window.DEMO)save(norm(window.DEMO(today,addD)));if(S.timer.end&&S.timer.end<=Date.now())finish();else if(S.timer.end&&ac){unlock();ringAt((S.timer.end-Date.now())/1000)}day();lock()}
+ catch(e){console.error(e);toast('Nu pot citi datele. Închide aplicația și deschide-o din nou.');render()}}
+render();wake();navigator.storage?.persist?.();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+if('serviceWorker'in navigator&&window.top===window){const sw=navigator.serviceWorker,had=/\/timp\/sw\.js$/.test(sw.controller?.scriptURL||'');
+ sw.addEventListener('controllerchange',()=>{if(!had)return;if($('#sheet').hidden)location.reload();else fresh=true});
+ sw.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
+</script>
+</body>
+</html>
