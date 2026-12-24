@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Timp și Google Calendar</title>
+<title>Timp, Google Calendar și laptopul</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--fg:#000;--mut:#6b6b6b;--line:#e4e4e4;--soft:#f2f2f2;color-scheme:light}
@@ -29,7 +29,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <body>
 <main>
 <a class="back" href="./">‹ Înapoi la Timp</a>
-<h1>Leagă Timp de Google Calendar</h1>
+<h1>Leagă Timp de Google și de laptop</h1>
 <p class="mut">Se face o singură dată, mai ușor de pe laptop. Butoanele Google sunt date în engleză; dacă ai contul în română, sunt în același loc.</p>
 <ol>
 <li><p>Copiază scriptul.</p><button class="btn" id="cp">Copiază scriptul</button></li>
@@ -39,12 +39,20 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <li><p>La <b>Execute as</b> lasă contul tău (Me). La <b>Who has access</b> alege <b>Anyone</b>. Apoi <b>Deploy</b>.</p><p class="mut">„Anyone” înseamnă că scriptul răspunde oricui îi știe adresa. De aceea o ții doar pentru tine.</p></li>
 <li><p>Apasă <b>Authorize access</b> și alege-ți contul. Google te poate avertiza că aplicația nu e verificată, fiindcă scriptul e făcut de tine: apasă <b>Advanced</b>, apoi <b>Go to…</b> și permite accesul la calendar.</p></li>
 <li><p>Copiază adresa de la <b>Web app</b>. Se termină în <b>/exec</b>. Trimite-ți-o pe telefon, de exemplu într-un mail către tine.</p></li>
-<li><p>Pe telefon, deschide Timp de pe iconiță, mergi la <b>Setări → Google Calendar</b>, lipește adresa și apasă <b>Conectează</b>.</p><p class="mut">Conectează un singur dispozitiv. Dacă legi și laptopul, cele două își șterg una alteia sarcinile din calendar.</p></li>
+<li><p>Pe telefon, deschide Timp de pe iconiță, mergi la <b>Timer → Setări → Google Calendar și laptop</b>, lipește adresa și apasă <b>Conectează</b>.</p></li>
+<li><p>Pe laptop, deschide <a href="./">Timp</a> în browser și lipește aceeași adresă în același loc. De acum cele două arată la fel.</p></li>
+</ol>
+<h2 id="actualizare">Dacă ai deja scriptul vechi</h2>
+<ol>
+<li><p>Copiază scriptul nou cu butonul de sus.</p></li>
+<li><p>Intră pe <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a>, deschide proiectul tău, șterge tot, lipește și salvează.</p></li>
+<li><p>Apasă <b>Deploy → Manage deployments</b>, apoi creionul. La <b>Version</b> alege <b>New version</b> și apasă <b>Deploy</b>.</p><p class="mut">Adresa rămâne aceeași, deci pe telefon nu schimbi nimic. Apeși doar „Sincronizează acum”.</p></li>
 </ol>
 <h2>Ce face scriptul</h2>
-<p>Citește evenimentele din calendarele tale bifate și trece sarcinile cu oră într-un calendar nou, numit „Timp”. În celelalte calendare nu scrie nimic.</p>
+<p>Citește evenimentele din calendarele tale bifate și trece sarcinile cu oră, examenele și orarul într-un calendar nou, numit „Timp”. În celelalte calendare nu scrie nimic.</p>
+<p style="margin-top:8px">Ține și datele aplicației (sarcini, sesiuni, materii, punctaje) în contul tău Google, ca telefonul și laptopul să arate la fel. Păstrează copii din ultimele 7 zile de folosire. Cine are adresa le poate vedea și schimba, deci ține-o pentru tine.</p>
 <h2>Cum renunți</h2>
-<p>În Timp apeși „Deconectează”. Ca adresa să nu mai meargă deloc, în Apps Script mergi la <b>Deploy → Manage deployments</b> și arhivezi legătura. Calendarul „Timp” îl poți șterge din Google Calendar.</p>
+<p>În Timp apeși „Deconectează”. Ca adresa să nu mai meargă deloc, în Apps Script mergi la <b>Deploy → Manage deployments</b> și arhivezi legătura. Calendarul „Timp” îl poți șterge din Google Calendar, iar datele dispar dacă ștergi proiectul din Apps Script.</p>
 <details style="margin-top:20px"><summary>Vezi scriptul</summary><pre id="src">Se încarcă…</pre></details>
 </main>
 <script>

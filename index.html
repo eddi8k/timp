@@ -33,8 +33,13 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .mut{color:var(--mut)}.sm{font-size:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .row>:first-child{min-width:0;overflow-wrap:anywhere}
+.row h2+*{margin:24px 0 -8px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
 .cols b{display:block;font-weight:600}
+button.cols{width:100%;text-align:left}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-6px;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--fg)}
 .ic{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .mnav{margin:0 -12px;font-weight:600}
 .btn,.btn2{display:block;width:100%;border-radius:10px;padding:13px;font-weight:600;margin-top:10px}
@@ -61,7 +66,7 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 .chips button{border:1px solid var(--line);border-radius:20px;padding:0 14px;min-height:40px;font-size:15px}
 .chips .on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 /* Timer */
-#ring{position:relative;width:min(72vw,276px,46vh);min-width:210px;aspect-ratio:1;margin:24px auto 16px;display:grid;place-items:center;text-align:center}
+#ring{position:relative;width:min(68vw,250px,42vh);min-width:210px;aspect-ratio:1;margin:18px auto 14px;display:grid;place-items:center;text-align:center}
 #ring>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 #ring circle{stroke:var(--line);stroke-width:2.4}
 #ring circle+circle{stroke:var(--fg);stroke-linecap:butt}
@@ -70,9 +75,21 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:soli
 #adj{display:flex;align-items:center;justify-content:center;min-height:44px}
 #ring.run #adj button{display:none}#ring.run #clock{cursor:default}
 #clock.long{font-size:52px}
-#dots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+#dots{display:flex;justify-content:center;gap:8px}
 #dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 #dots .on{background:var(--fg)}
+#slot{justify-content:center;align-items:center;min-height:56px}
+#slot button{min-height:36px}
+.snd{position:relative;cursor:pointer}.snd select{position:absolute;inset:0;opacity:0;cursor:pointer}.snd:focus-within{outline:2px solid var(--fg);outline-offset:-4px;border-radius:12px}
+.snd:not(.on) .w{display:none}.snd.on .x{display:none}
+#ni{text-align:left!important;font-weight:400!important}
+/* Ceasul mare: mereu pe negru, rotit singur dacă telefonul stă pe verticală */
+#big{position:fixed;inset:0;z-index:20;background:#000;color:#fff;width:100%}
+#big div{position:absolute;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#big b{font-size:min(27vh,62vw);line-height:1.05;letter-spacing:-.03em}
+#big span{font-size:18px;color:#9a9a9a;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#big i{position:absolute;left:0;bottom:0;height:6px;background:#fff}
+@media(orientation:landscape){#big div{width:100vw;height:100vh;transform:translate(-50%,-50%)}#big b{font-size:min(27vw,62vh)}}
 /* Sarcini */
 .task{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .task .c{display:grid;place-items:center;width:40px;height:48px;margin-left:-8px;flex:none;cursor:pointer}
@@ -90,9 +107,10 @@ details[open] summary::after{transform:rotate(225deg);margin-top:3px}
 .pd.past .n b{color:var(--mut)}
 .pd.now .n b{background:var(--fg);color:var(--bg)}
 .pd .task{border:0;margin-left:8px}
+.star{color:var(--mid);margin-right:-12px}.star[aria-pressed=true]{color:var(--fg)}.star[aria-pressed=true] svg{fill:currentColor}
 .pd .ic{margin-right:-12px;color:var(--mut)}
-/* Un eveniment din Google n-are bifă, doar un punct */
-.ev .c{cursor:default}.ev .c::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mid)}
+/* Evenimentele, orele din orar și examenele n-au bifă, doar un punct; examenul are punctul plin */
+.ev .c{cursor:default}.ex .c::before{background:var(--fg)!important;width:12px!important;height:12px!important}.ex .t{font-weight:600}.ex .t .sm{font-weight:400}.ev .c::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mid)}
 /* Obiceiuri */
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
 .wk span{font-size:14px;color:var(--mut)}
@@ -105,12 +123,35 @@ details[open] summary::after{transform:rotate(225deg);margin-top:3px}
 .wk .on i{background:var(--fg);border-color:var(--fg)}
 .wk button:not(.on) svg{display:none}
 .wk button:disabled{cursor:default}.wk button:disabled i{border:0;background:var(--soft)}
+.mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.mo button{width:100%;height:40px;display:grid;place-items:center}
+.mo i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--mut);background:var(--soft)}
+.mo .on i{background:var(--fg);color:var(--bg);font-weight:600}
+.mo button:disabled{cursor:default}.mo button:disabled i{background:none;color:var(--mid)}
+/* Materii */
+.sb{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:14px 0}
+.sb .bar{margin:8px 0}
+.li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:50px}
+.li>.t{flex:1;min-width:0;min-height:49px;text-align:left;overflow-wrap:anywhere;padding:6px 0}.li .t .sm{display:block}
+.li>b{flex:none;font-weight:600}
+.lv{width:40px;height:48px;margin:0 -8px;display:grid;place-items:center;flex:none}
+.lv i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mid)}
+.lv[data-l="1"] i{border-color:var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%)}
+.lv[data-l="2"] i{border-color:var(--fg);background:var(--fg)}
+.two input{width:56px!important;flex:none}
+/* Statistici */
+.bars{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:16px}
+.bars button{height:172px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.bars i{display:block;width:100%;max-width:24px;min-height:2px;border-radius:4px 4px 0 0;background:var(--mid)}
+.bars .on{color:var(--fg);font-weight:700}.bars .on i{background:var(--fg)}
+.bars hr{position:absolute;left:0;right:0;border:0;border-top:1px dashed var(--mid);pointer-events:none}
+.hr{padding:8px 0}.hr .bar{margin-top:4px}.hr b{flex:none;font-weight:600}
 /* Meniu, formular, mesaje */
 @media(max-width:350px){nav [data-t]{font-size:13px!important}}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 nav div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 58px repeat(2,minmax(0,1fr));align-items:center;justify-items:center;max-width:560px;margin:0 auto;height:64px}
 nav [data-t]{width:100%;height:100%;color:var(--mut);font-size:14px}
-nav .on{color:var(--fg);font-weight:700}
+nav [data-t].on{color:var(--fg);font-weight:700}
 #add{width:50px;height:50px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center}
 #add:active{transform:scale(.94)}
 #sheet{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:hidden auto;overscroll-behavior:contain}
@@ -124,7 +165,7 @@ nav .on{color:var(--fg);font-weight:700}
 input[type=date],input[type=time]{width:auto;min-width:9em;display:flex;align-items:center;justify-content:flex-end}
 input::-webkit-date-and-time-value{text-align:right}
 /* O oră necompletată arată în unele browsere ca una aleasă, așa că scriem noi „fără” */
-#fhl{position:relative}
+#fhl,.dt{position:relative}
 .nul:not(:focus-within) input{opacity:0}
 .nul:not(:focus-within)::after{content:"fără";position:absolute;right:0;color:var(--mut);pointer-events:none}
 #toast{position:fixed;z-index:12;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:12px;padding:6px 16px;min-height:52px}
@@ -133,32 +174,80 @@ input::-webkit-date-and-time-value{text-align:right}
 </head>
 <body>
 <main>
-<section id="timer">
- <div class="row"><span class="mut sm" id="date"></span><button class="ic" data-t="set" aria-label="Setări" style="margin-right:-12px"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+<div class="seg" id="az" style="margin-bottom:12px"><button data-t="azi">Azi</button><button data-t="todo">Sarcini</button><button data-t="hab">Obiceiuri</button></div>
+<section id="azi">
+ <h1 id="ad"></h1>
+ <div id="al"></div>
+</section>
+<section id="timer" hidden>
+ <div class="row"><span class="mut sm" id="date"></span><div style="display:flex;margin-right:-12px">
+  <label class="ic snd" id="sn"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.500 10z"/><path class="w" d="M15.500 9.500a3.600 3.600 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="x" d="M16 10l4 4M20 10l-4 4"/></svg><select id="bg" aria-label="Sunet de fundal"></select></label>
+  <button class="ic" data-a="big" aria-label="Ceas mare"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+  <button class="ic" data-t="set" aria-label="Setări"><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></div>
  <div class="seg" id="md"><button data-v="focus">Focus</button><button data-v="short">Pauză</button><button data-v="long">Pauză lungă</button></div>
  <div id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle id="arc" cx="50" cy="50" r="48" pathLength="1"/></svg><div>
   <button id="clock" title="Schimbă durata"></button><input id="mins" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" aria-label="Durata în minute" hidden>
   <div id="adj"><button class="ic" data-j="-1" aria-label="Mai puține minute"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span class="mut sm" id="sub"></span><button class="ic" data-j="1" aria-label="Mai multe minute"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
  </div></div>
  <div id="dots"></div>
- <div class="pair" id="ctl"></div>
- <div class="fld" style="margin-top:14px"><span>Lucrez la</span><select id="task" aria-label="Sarcina la care lucrezi"></select><button class="act" id="tdone">Gata</button></div>
- <div class="cols" id="st"></div>
+ <div class="chips" id="slot"></div>
+ <div class="pair" id="ctl" style="margin-top:-10px"></div>
+ <form class="fld" id="nf" style="margin-top:14px"><input id="ni" maxlength="300" placeholder="Ce ai făcut în sesiune?" aria-label="Ce ai făcut în sesiune?" autocomplete="off" enterkeyhint="done"></form>
+ <div class="fld" id="lw"><span>Lucrez la</span><select id="task" aria-label="Sarcina sau materia la care lucrezi"></select><button class="act" id="tdone">Gata</button></div>
+ <button class="cols" id="st" data-t="stat" aria-label="Statistici"></button>
+ <div class="bar" id="gb" style="margin-top:10px"><i></i></div>
+</section>
+<section id="stat" hidden>
+ <button class="back" data-t="timer"></button>
+ <h1>Statistici</h1>
+ <div id="sl"></div>
 </section>
 <section id="todo" hidden>
- <h1>Sarcini</h1>
  <form id="tf" class="fld"><input id="ti" style="text-align:left;font-weight:400" placeholder="Adaugă o sarcină" aria-label="Sarcină nouă" autocomplete="off" enterkeyhint="done" maxlength="200"><button class="act">Adaugă</button></form>
  <div id="tl"></div>
 </section>
 <section id="plan" hidden>
- <h1>Plan</h1>
+ <div class="row"><h1>Plan</h1><button class="act" data-t="orar">Orar</button></div>
  <div class="row mnav"></div>
  <div id="pl"></div>
 </section>
+<section id="orar" hidden>
+ <button class="back" data-t="plan"></button>
+ <h1>Orar</h1>
+ <p class="mut sm" style="margin-bottom:8px">Săptămâna asta e</p>
+ <div class="seg" id="op"><button data-v="1">Impară</button><button data-v="0">Pară</button></div>
+ <div id="ol"></div>
+ <button class="btn" data-new="cls">Adaugă o oră</button>
+ <h2>Când se ține</h2>
+ <label class="fld dt"><span>Se termină pe</span><input type="date" data-s="end"></label>
+ <label class="fld dt"><span>Vacanță de la</span><input type="date" data-s="offA"></label>
+ <label class="fld dt"><span>Vacanță până la</span><input type="date" data-s="offB"></label>
+</section>
 <section id="hab" hidden>
- <h1>Obiceiuri</h1>
  <div class="row mnav"></div>
+ <button class="act" data-a="hv" id="hv" style="display:block;margin:0 auto"></button>
  <div id="hl"></div>
+</section>
+<section id="mats" hidden>
+ <h1>Materii</h1>
+ <form id="mf" class="fld"><input id="mi" style="text-align:left;font-weight:400" placeholder="Adaugă o materie" aria-label="Materie nouă" autocomplete="off" enterkeyhint="done" maxlength="80"><button class="act">Adaugă</button></form>
+ <div id="ml"></div>
+</section>
+<section id="mat" hidden>
+ <button class="back" data-t="mats"></button>
+ <div class="row"><h1 id="mn"></h1><button class="act" data-a="medit">Editează</button></div>
+ <div id="mh"></div>
+ <button class="btn" data-a="mstart">Începe o sesiune</button>
+ <div class="row"><h2>Examene și colocvii</h2><button class="act" data-new="exam">Adaugă</button></div>
+ <div id="mx"></div>
+ <h2>Capitole</h2>
+ <form id="hf" class="fld"><input id="hi" style="text-align:left;font-weight:400" placeholder="Adaugă un capitol" aria-label="Capitol nou" autocomplete="off" enterkeyhint="next" maxlength="120"><button class="act">Adaugă</button></form>
+ <div id="mc"></div>
+ <div class="row"><h2>Punctaj</h2><button class="act" data-new="pt">Adaugă</button></div>
+ <div id="mp"></div>
+ <label class="fld two"><span>Prag de trecere</span><input data-p2="pass" inputmode="decimal" autocomplete="off"></label>
+ <label class="fld two"><span>Punctaj maxim</span><input data-p2="total" inputmode="decimal" autocomplete="off"></label>
+ <div id="mt"></div>
 </section>
 <section id="set" hidden>
  <h1>Setări</h1>
@@ -166,15 +255,21 @@ input::-webkit-date-and-time-value{text-align:right}
  <label class="fld"><span>Pauză, minute</span><input data-k="short" inputmode="numeric" autocomplete="off"></label>
  <label class="fld"><span>Pauză lungă, minute</span><input data-k="long" inputmode="numeric" autocomplete="off"></label>
  <label class="fld"><span>Sesiuni până la pauza lungă</span><input data-k="every" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld"><span>Obiectiv pe săptămână, ore</span><input data-k="goal" inputmode="numeric" autocomplete="off"></label>
  <label class="fld"><span>Pauza pornește singură</span><input type="checkbox" data-c="auto"></label>
  <label class="fld"><span>Sunet la final</span><input type="checkbox" data-c="sound"></label>
  <label class="fld"><span>Ecranul rămâne aprins</span><input type="checkbox" data-c="awake"></label>
- <p class="mut sm" style="margin-top:12px">Timerul sună doar cu aplicația deschisă pe ecran. Dacă blochezi telefonul, timpul se socotește corect, dar nu se aude nimic la final.</p>
+ <label class="fld"><span>Volumul sunetului de fundal</span><input type="range" id="vol" min="5" max="100" step="5" style="-webkit-appearance:auto;appearance:auto;accent-color:var(--fg);height:44px;max-width:160px"></label>
+ <h2>Preseturi</h2>
+ <div id="ps"></div>
+ <p class="mut sm" style="margin-top:12px">Ca să adaugi unul, reglezi duratele pe ecranul timerului și apeși „Păstrează”.</p>
+ <h2>De știut</h2>
+ <p class="mut sm" style="margin-top:4px">Timerul sună doar cu aplicația deschisă pe ecran. Dacă blochezi telefonul, timpul se socotește corect, dar nu se aude nimic la final. Nici sunetul de fundal nu merge cu telefonul blocat sau pe silențios.</p>
  <div id="gc">
-  <h2>Google Calendar</h2>
+  <h2>Google Calendar și laptop</h2>
   <p class="mut sm" id="cs" role="status"></p>
   <form id="cf"><label class="fld"><span>Adresa</span><input id="cu" type="url" inputmode="url" placeholder="script.google.com/…" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-weight:400"></label><button class="btn">Conectează</button><a class="act how" href="calendar.html">Cum fac asta, pas cu pas</a></form>
-  <div id="cn"><button class="btn2" id="cy">Sincronizează acum</button><button class="act mut" id="cx" style="margin-top:6px">Deconectează</button></div>
+  <div id="cn"><button class="btn2" id="cy">Sincronizează acum</button><button class="btn2" id="cb">Copii automate</button><div id="cl"></div><a class="act how" id="cv" href="calendar.html#actualizare">Actualizează scriptul, pas cu pas</a><br><button class="act mut" id="cx" style="margin-top:6px">Deconectează</button></div>
  </div>
  <div id="bk">
   <h2>Backup</h2>
@@ -184,14 +279,15 @@ input::-webkit-date-and-time-value{text-align:right}
   <input type="file" id="imp" accept=".json,application/json" hidden>
  </div>
  <button class="act mut" id="wipe" style="margin-top:20px">Șterge toate datele</button>
- <p class="mut sm">Versiunea 2</p>
+ <p class="mut sm">Versiunea 3</p>
 </section>
 </main>
 <nav><div>
- <button data-t="timer" class="on">Timer</button><button data-t="todo">Sarcini</button>
+ <button data-t="azi">Azi</button><button data-t="timer">Timer</button>
  <button id="add" aria-label="Adaugă"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
- <button data-t="plan">Plan</button><button data-t="hab">Obiceiuri</button>
+ <button data-t="plan">Plan</button><button data-t="mats">Materii</button>
 </div></nav>
+<button id="big" aria-label="Închide ceasul mare" hidden><div><b></b><span></span><i></i></div></button>
 <div id="toast" class="row" role="status" hidden><span id="tm"></span><button id="tb"></button></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="ft" hidden>
 <form id="f" novalidate>
@@ -199,12 +295,26 @@ input::-webkit-date-and-time-value{text-align:right}
  <div class="seg" id="fk"><button type="button" data-v="task">Sarcină</button><button type="button" data-v="habit">Obicei</button></div>
  <input id="ft2" autocomplete="off" maxlength="200" enterkeyhint="done">
  <p class="err" id="fe" role="alert" hidden></p>
+ <label class="fld" id="fSu"><span>Materie</span><select id="fs"></select></label>
  <div id="fT">
   <div class="chips" id="fch"></div>
   <label class="fld fw" style="margin-top:6px"><span>Data</span><input id="fd" type="date"></label>
   <label class="fld fw" id="fhl"><span>Ora</span><input id="fh" type="time"></label>
  </div>
  <div id="fH"><p class="mut sm" style="margin-bottom:8px">De câte ori pe săptămână</p><div class="seg" id="fg"></div></div>
+ <div id="fS"><div class="seg" id="fv"><button type="button" data-v="0">Neînceput</button><button type="button" data-v="1">Parcurs</button><button type="button" data-v="2">Știut</button></div></div>
+ <div id="fP">
+  <label class="fld"><span>Obținut</span><input id="fo" inputmode="decimal" placeholder="încă nu știu" autocomplete="off"></label>
+  <label class="fld"><span>Din cât</span><input id="fm" inputmode="decimal" autocomplete="off"></label>
+ </div>
+ <div id="fC">
+  <div class="seg" id="fz"></div>
+  <label class="fld" style="margin-top:6px"><span>De la</span><input id="fa" type="time"></label>
+  <label class="fld"><span>Până la</span><input id="fb" type="time"></label>
+  <label class="fld"><span>Sala</span><input id="fr" maxlength="40" placeholder="opțional" autocomplete="off"></label>
+  <p class="mut sm" style="margin:14px 0 8px">În ce săptămâni</p>
+  <div class="seg" id="fw2"><button type="button" data-v="">Toate</button><button type="button" data-v="odd">Impare</button><button type="button" data-v="even">Pare</button></div>
+ </div>
  <div><button type="button" class="btn" id="foc">Începe o sesiune de focus</button><button type="button" class="btn2" id="del"></button></div>
 </form>
 </div>
@@ -215,10 +325,20 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let db;
 const open=()=>db=new Promise((ok,no)=>{const r=indexedDB.open('timp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{r.result.onclose=()=>db=null;ok(r.result)};r.onerror=()=>no(r.error)});
 async function store(mode,fn){for(let i=0;;i++)try{const d=await(db||open());return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q);t.onerror=t.onabort=()=>no(t.error)})}catch(e){db=null;if(i)throw e}}
-const KEYS=['tasks','habits','log','set','timer','cal'];
+const DOC=['tasks','habits','log','subj','cls'],ONE=['set','sch'],KEYS=[...DOC,...ONE,'del','timer','cal'];
 const load=async()=>Object.fromEntries((await store('readonly',s=>KEYS.map(k=>[k,s.get(k)]))).map(([k,q])=>[k,q.result]));
+// Fiecare lucru schimbat primește ora schimbării (u), iar cele șterse rămân notate în del. Din ele știm cum îmbinăm telefonul cu laptopul.
+let edits=0;
+function stamp(p){const now=Date.now(),out={...p};let del=S.del,hit=false;
+ for(const k of DOC)if(p[k]){hit=true;const old=new Map(S[k].map(x=>[x.id,x]));
+  out[k]=p[k].map(x=>{const o=old.get(x.id);old.delete(x.id);if(del[x.id]){del={...del};delete del[x.id]}return o===x?x:{...x,u:now}});
+  if(old.size){del={...del};for(const id of old.keys())del[id]=now}}
+ for(const k of ONE)if(p[k]){hit=true;out[k]={...p[k],u:now}}
+ if(del!==S.del)out.del=del;
+ if(hit){edits++;if(S.cal.url)out.cal={...(p.cal||S.cal),dirty:true}}
+ return out}
 // Ecranul se schimbă imediat, iar scrierea merge în urma lui. Dacă nu reușește, spunem.
-function save(p){if(!ready)return;Object.assign(S,p);render();if(p.tasks)queue();store('readwrite',s=>{for(const k in p)s.put(p[k],k)}).catch(e=>{console.error(e);toast('Nu s-a salvat. Închide aplicația și deschide-o din nou.')})}
+function save(p,raw){if(!ready)return;if(!raw)p=stamp(p);Object.assign(S,p);render();if(!raw)queue();store('readwrite',s=>{for(const k in p)s.put(p[k],k)}).catch(e=>{console.error(e);toast('Nu s-a salvat. Închide aplicația și deschide-o din nou.')})}
 
 /* ---- Date și formate ---- */
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -233,29 +353,39 @@ const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
 const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const SET={focus:25,short:5,long:15,every:4,auto:true,sound:true,awake:true},LIM={focus:[1,180],short:[1,60],long:[1,120],every:[2,10]};
+const SET={focus:25,short:5,long:15,every:4,goal:10,vol:50,bg:'off',auto:true,sound:true,awake:true,pre:[[25,5,15],[50,10,20]]},LIM={focus:[1,180],short:[1,60],long:[1,120],every:[2,10],goal:[0,100],vol:[0,100]};
+const HOUR=/^\d\d:\d\d$/,arr=(a,f=()=>true)=>Array.isArray(a)?a.filter(x=>x&&x.id&&f(x)):[],num=x=>x===''||x==null||!Number.isFinite(+x)?'':+x;
 const DAY=/^\d{4}-\d\d-\d\d$/,okEv=e=>e&&typeof e.t==='string'&&(DAY.test(e.d0)&&DAY.test(e.d1)||e.a>0&&e.b>=e.a);
 function norm(d){const set={...SET,...d.set};for(const k in LIM)if(!(set[k]>=LIM[k][0]&&set[k]<=LIM[k][1]))set[k]=SET[k];
- return{tasks:(d.tasks||[]).filter(t=>t&&t.id&&t.text),habits:(d.habits||[]).filter(h=>h&&h.id&&h.name&&h.goal>0).map(h=>({...h,days:h.days||{}})),log:(d.log||[]).filter(l=>l&&DAY.test(l.d)&&l.min>0),set,
-  timer:{mode:'focus',end:0,left:0,len:0,task:'',n:0,day:'',...d.timer},
-  cal:{url:'',at:0,...d.cal,ev:(d.cal?.ev||[]).filter(okEv)}}}
-let S=norm({}),ready=false,tab='timer',week=monday(today()),seen=today(),edit=null,F={},fresh=false;
+ if(!Array.isArray(set.pre))set.pre=SET.pre;set.pre=set.pre.filter(p=>Array.isArray(p)&&['focus','short','long'].every((k,i)=>p[i]>=LIM[k][0]&&p[i]<=LIM[k][1])).slice(0,4);if(!(set.bg in BG))set.bg='off';
+ return{tasks:arr(d.tasks,t=>t.text),habits:arr(d.habits,h=>h.name&&h.goal>0).map(h=>({...h,days:h.days||{}})),
+  log:(d.log||[]).filter(l=>l&&DAY.test(l.d)&&l.min>0).map(l=>l.id?l:{...l,id:'l'+l.ts}),set,
+  subj:arr(d.subj,x=>x.name).map(x=>({...x,pass:num(x.pass)===''?50:+x.pass,total:+x.total>0?+x.total:100,ch:arr(x.ch,c=>c.t).map(c=>({...c,l:[1,2].includes(c.l)?c.l:0})),ex:arr(x.ex,e=>e.t&&DAY.test(e.date)),pt:arr(x.pt,e=>e.t).map(e=>({...e,got:num(e.got),max:num(e.max)||0}))})),
+  cls:arr(d.cls,c=>c.t&&c.day>=0&&c.day<7&&HOUR.test(c.a)&&HOUR.test(c.b)),
+  sch:{ref:monday(today()),par:1,end:'',offA:'',offB:'',...d.sch},del:d.del||{},
+  timer:{mode:'focus',end:0,left:0,len:0,task:'',subj:'',nid:'',n:0,day:'',...d.timer},
+  cal:{url:'',at:0,er:0,rev:0,v:0,dirty:false,...d.cal,ev:(d.cal?.ev||[]).filter(okEv)}}}
+const BG={off:'fără sunet',rain:'ploaie',sea:'valuri',white:'zgomot alb',brown:'zgomot maro'};
+let S=norm({}),ready=false,tab='azi',week=monday(today()),seen=today(),edit=null,F={},fresh=false,mid='',hv='w',mon=today().slice(0,7),sw=7,per=0;
 
 /* ---- Timer. Ținem minte ora la care se termină, nu secundele, deci merge corect și dacă telefonul adoarme. ---- */
 const MIN=60000,full=(m=S.timer.mode)=>S.set[m]*MIN;
 const T=p=>save({timer:{...S.timer,...p}});
 const idle=()=>!S.timer.end&&!S.timer.left;
-function start(){const t=S.timer,left=t.left||full();unlock();T({end:Date.now()+left,left:0,len:t.left?t.len:full()});ringAt(left/1000);lock()}
+function start(){const t=S.timer,left=t.left||full();unlock();T({end:Date.now()+left,left:0,len:t.left?t.len:full(),nid:t.mode==='focus'?'':t.nid});ringAt(left/1000);lock()}
 function pause(){hush();T({left:Math.max(1000,S.timer.end-Date.now()),end:0});lock()}
+function more(){const t=S.timer,x=5*MIN;if(idle())return;T({len:t.len+x,end:t.end?t.end+x:0,left:t.left?t.left+x:0});if(S.timer.end)ringAt((S.timer.end-Date.now())/1000)}
+// Timpul merge la materia aleasă sau la materia sarcinii.
+const who=t=>({task:t.task,subj:t.subj||S.tasks.find(x=>x.id===t.task)?.subj||''});
 // Oprește ce rulează. Dacă ai lucrat măcar un minut, poți nota timpul.
 function stop(mode){
  const t=S.timer,m=t.mode==='focus'&&!idle()?Math.floor((t.len-(t.end?t.end-Date.now():t.left))/MIN):0;
  hush();T({mode,end:0,left:0});lock();
- if(m>0)toast(`Sesiunea a fost oprită după ${dur(m)}.`,'Notează timpul',()=>save({log:[...S.log,{ts:Date.now(),d:today(),min:m,task:t.task,part:true}]}))}
+ if(m>0)toast(`Sesiunea a fost oprită după ${dur(m)}.`,'Notează timpul',()=>{const id=uid();save({log:[...S.log,{id,ts:Date.now(),d:today(),min:m,...who(t),part:true}],timer:{...S.timer,nid:id}})})}
 function finish(){
  let t={...S.timer},log=S.log,first=null;const late=Date.now()-t.end;
  while(t.end&&t.end<=Date.now()){const e=t.end;first??={mode:t.mode,e};
-  if(t.mode==='focus'){log=[...log,{ts:e,d:ymd(new Date(e)),min:Math.round(t.len/MIN),task:t.task}];
+  if(t.mode==='focus'){const id=uid();log=[...log,{id,ts:e,d:ymd(new Date(e)),min:Math.round(t.len/MIN),...who(t)}];t.nid=id;
    const n=t.n+1,mode=n%S.set.every?'short':'long';t={...t,n,day:ymd(new Date(e)),mode,left:0,len:full(mode),end:S.set.auto?e+full(mode):0}}
   else t={...t,n:t.mode==='long'?0:t.n,mode:'focus',end:0,left:0}}
  save({timer:t,log});
@@ -266,6 +396,7 @@ function paint(){
  const t=S.timer,len=idle()?full():t.len,left=t.end?Math.max(0,t.end-Date.now()):t.left||len,s=Math.ceil(left/1000),c=pad(Math.floor(s/60))+':'+pad(s%60);
  if($('#clock').textContent!==c){$('#clock').textContent=c;$('#clock').className=s>=6000?'long':''}
  $('#arc').style.strokeDasharray=left<len?left/len+' 1':'none';
+ if(!$('#big').hidden){$('#big b').textContent=c;$('#big b').style.fontSize=s>=6000?'min(21vmax,62vmin)':'';$('#big i').style.width=left/len*100+'%';$('#big span').textContent=t.mode==='focus'?[working(),t.end?'până la '+hm(t.end):t.left?'întrerupt':''].filter(Boolean).join(', '):'pauză'}
  document.title=idle()?'Timp':c+' '+(t.mode==='focus'?'Focus':'Pauză')}
 setInterval(()=>{if(!ready)return;if(S.timer.end){if(Date.now()>=S.timer.end)finish();else paint()}if(seen!==today())day()},250);
 
@@ -277,15 +408,42 @@ const rang=()=>q.length>0&&ac.state==='running'&&ac.currentTime>=qt-.3;
 function ringAt(sec){hush();if(!S.set.sound||!ac)return;qt=ac.currentTime+sec;
  [660,880,1100].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),b=qt+.05+i*.32;o.frequency.value=hz;g.gain.setValueAtTime(0,b);g.gain.linearRampToValueAtTime(.35,b+.02);g.gain.exponentialRampToValueAtTime(.001,b+.9);o.connect(g).connect(ac.destination);o.start(b);o.stop(b+1);q.push(o)})}
 let wl=null,asking=false;
-async function lock(){const want=()=>S.set.awake&&S.timer.end&&!document.hidden;
+async function lock(){hum();const want=()=>S.set.awake&&S.timer.end&&!document.hidden;
  if(want()&&!wl&&!asking&&navigator.wakeLock){asking=true;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}catch{}asking=false}
  if(!want()&&wl){wl.release().catch(()=>{});wl=null}}
+
+// Sunetul de fundal e făcut pe loc, din zgomot: 12 secunde care se reiau fără cusătură.
+let bg=null,bgK='off';const bufs={};
+function noise(k){if(bufs[k])return bufs[k];const R=ac.sampleRate,n=R*12,x=R,a=new Float32Array(n+x);let b=0,p=0,o=0,u=0,h=0;
+ for(let i=0;i<n+x;i++){const w=Math.random()*2-1;
+  if(k==='white')a[i]=w;else if(k==='rain'){p=.99765*p+w*.099;o=.963*o+w*.2965;u=.57*u+w*1.0527;const v=p+o+u+w*.1848;h+=(v-h)*.06;a[i]=v-h}
+  else{b=(b+.02*w)/1.02;a[i]=k==='sea'?(b*.8+w*.012)*(.3+.7*Math.pow(.5-.5*Math.cos(2*Math.PI*i/(R*6)),1.6)):b}}
+ if(k==='rain')for(let d=0;d<900;d++){const i0=Math.random()*n|0,f=1200+Math.random()*4200,m=R*(.006+Math.random()*.02),g=Math.random()**2*5;for(let i=0;i<m*3&&i0+i<n+x;i++)a[i0+i]+=g*Math.exp(-i/m)*Math.sin(2*Math.PI*f*i/R)}
+ for(let i=0;i<x;i++){const t=i/x;a[i]=a[i]*Math.sqrt(t)+a[n+i]*Math.sqrt(1-t)}
+ let e=0;for(let i=0;i<n;i+=7)e+=a[i]*a[i];const g=({white:.045,rain:.07,sea:.13,brown:.13})[k]/Math.sqrt(e/(n/7));for(let i=0;i<n;i++)a[i]=Math.max(-1,Math.min(1,a[i]*g));
+ const f=ac.createBuffer(1,n,R);f.copyToChannel(a.subarray(0,n),0);return bufs[k]=f}
+const loud=()=>S.set.vol/50;
+function bgPlay(k){if(k===bgK)return;if(bg){const{s,g}=bg,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.5);bg=null}
+ bgK='off';if(k==='off'||!ac)return;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise(k);s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(loud(),t+1);s.connect(g).connect(ac.destination);s.start();bg={s,g};bgK=k}
+const hum=()=>bgPlay(S.timer.end&&S.timer.mode==='focus'?S.set.bg:'off');
+let pv;function preview(){unlock();clearTimeout(pv);bgPlay(S.set.bg);pv=setTimeout(hum,4000)}
+
+/* ---- Ceasul mare ---- */
+let bigOn=false,bigNo=false;const land=matchMedia('(orientation:landscape) and (max-height:500px)');
+function showBig(){$('#big').hidden=!(bigOn||land.matches&&!bigNo&&tab==='timer'&&!idle()&&$('#sheet').hidden)}
+$('#big').onclick=()=>{bigOn=false;bigNo=true;showBig()};
+land.addEventListener('change',()=>{bigNo=false;showBig();paint()});
 
 /* ---- Ecrane ---- */
 const ARR=d=>`<svg width="20" height="20" viewBox="0 0 20 20"><path d="${d<0?'M12.5 4l-6 6 6 6':'M7.5 4l6 6-6 6'}"/></svg>`;
 const pick=(id,v)=>$$(id+' button').forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 const byTime=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'99').localeCompare(b.time||'99')||a.ts-b.ts;
 const pending=()=>S.tasks.filter(t=>!t.done).sort(byTime);
+const sName=id=>S.subj.find(x=>x.id===id)?.name||'',sum=a=>a.reduce((n,l)=>n+l.min,0);
+const working=()=>S.tasks.find(x=>x.id===S.timer.task)?.text||sName(S.timer.subj);
+const since=(w,f=()=>true)=>sum(S.log.filter(l=>l.d>=w&&f(l)));
+const ends=d=>{const n=Math.round((at(d)-at(today()))/864e5);return n<0?'a trecut':n===0?'azi':n===1?'mâine':'peste '+cnt(n,'','zile')};
+const bar=n=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,n))||0}%"></i></div>`;
 function renderTimer(){
  const t=S.timer,f=t.mode==='focus';$('#date').textContent=cap(fmt(today(),{weekday:'long',day:'numeric',month:'long'}));pick('#md',t.mode);
  $('#sub').textContent=t.end?'până la '+hm(t.end):t.left?'întrerupt':f?`sesiunea ${t.n%S.set.every+1} din ${S.set.every}`:'ia o pauză';
@@ -293,17 +451,24 @@ function renderTimer(){
  $('#ring').className=idle()?'':'run';
  const ctl=t.end?`<button class="btn" data-a="pause">Întrerupe</button><button class="btn2" data-a="stop">${f?'Renunță':'Sari peste'}</button>`:t.left?`<button class="btn" data-a="start">Continuă</button><button class="btn2" data-a="stop">${f?'Renunță':'Sari peste'}</button>`:`<button class="btn" data-a="start">${f?'Începe':'Începe pauza'}</button>`+(f?'':'<button class="btn2" data-a="stop">Sari peste</button>');
  if($('#ctl').dataset.h!==ctl){$('#ctl').innerHTML=ctl;$('#ctl').dataset.h=ctl}
- const o=pending(),d=today(),opt=(l,a)=>a.length?`<optgroup label="${l}">${a.map(x=>`<option value="${esc(x.id)}"${x.id===t.task?' selected':''}>${esc(x.text)}</option>`).join('')}</optgroup>`:'';
- if($('#task')!==document.activeElement)$('#task').innerHTML=`<option value="">${o.length?'nimic anume':'nicio sarcină încă'}</option>`+opt('Azi',o.filter(x=>x.date&&x.date<=d))+opt('Mai târziu',o.filter(x=>x.date>d))+opt('Oricând',o.filter(x=>!x.date));
+ const p=S.set.pre,now=['focus','short','long'].map(x=>S.set[x]),same=x=>x.every((v,i)=>v===now[i]);
+ const slot=!idle()?'<button data-a="more">+5 minute</button>':f?p.map((x,i)=>`<button data-pre="${i}"${same(x)?' class="on"':''} aria-pressed="${same(x)}">${x[0]}/${x[1]}</button>`).join('')+(p.length<4&&!p.some(same)?`<button data-a="psave">Păstrează ${now[0]}/${now[1]}</button>`:''):'';
+ if($('#slot').dataset.h!==slot){$('#slot').innerHTML=slot;$('#slot').dataset.h=slot}
+ const o=pending(),d=today(),opt=(l,a,k='t:')=>a.length?`<optgroup label="${l}">${a.map(x=>`<option value="${k+esc(x.id)}"${x.id===(k==='t:'?t.task:t.subj)?' selected':''}>${esc(x.text||x.name)}</option>`).join('')}</optgroup>`:'';
+ if($('#task')!==document.activeElement)$('#task').innerHTML=`<option value="">${o.length||S.subj.length?'nimic anume':'nicio sarcină încă'}</option>`+opt('Azi',o.filter(x=>x.date&&x.date<=d||x.top===d))+opt('Materii',S.subj,'s:')+opt('Mai târziu',o.filter(x=>x.date>d&&x.top!==d))+opt('Oricând',o.filter(x=>!x.date&&x.top!==d));
  $('#tdone').hidden=!t.task;
- const sum=a=>a.reduce((s,l)=>s+l.min,0),td=S.log.filter(l=>l.d===d),w=monday(d);
- $('#st').innerHTML=[['Sesiuni azi',td.filter(l=>!l.part).length],['Focus azi',dur(sum(td))],['Săptămâna asta',dur(sum(S.log.filter(l=>l.d>=w)))]].map(([l,v])=>`<div><span class="mut sm">${l}</span><b>${v}</b></div>`).join('');
- paint()}
+ const nl=S.log.find(l=>l.id===t.nid);$('#nf').hidden=!nl;if(nl&&$('#ni')!==document.activeElement)$('#ni').value=nl.note||'';
+ $('#sn').classList.toggle('on',S.set.bg!=='off');if($('#bg')!==document.activeElement)$('#bg').innerHTML=Object.entries(BG).map(([k,v])=>`<option value="${k}"${k===S.set.bg?' selected':''}>${v}</option>`).join('');
+ const td=S.log.filter(l=>l.d===d),wk=since(monday(d)),g=S.set.goal;
+ $('#st').innerHTML=[['Sesiuni azi',td.filter(l=>!l.part).length],['Focus azi',dur(sum(td))],['Săptămâna asta',g?`${dur(wk)} <span style="white-space:nowrap">din ${g} h</span>`:dur(wk)]].map(([l,v])=>`<span><span class="mut sm">${l}</span><b>${v}</b></span>`).join('');
+ $('#gb').hidden=!g;$('#gb i').style.width=g?Math.min(100,wk/g/.6)+'%':0;
+ showBig();paint()}
 
 function row(t,where){
  const n=S.log.filter(l=>l.task===t.id&&!l.part).length;
- const sub=[where==='list'&&t.date&&t.date!==today()?dName(t.date):'',t.time,n?cnt(n,'o sesiune','sesiuni'):''].filter(Boolean).join(', ');
- return`<div class="task"><label class="c"><input type="checkbox" data-done="${esc(t.id)}"${t.done?' checked':''} aria-label="Gata: ${esc(t.text)}"></label><button class="t${t.done?' done':''}" data-task="${esc(t.id)}">${esc(t.text)}${sub?`<span class="mut sm">${sub}</span>`:''}</button></div>`}
+ const sub=[(where==='list'||where==='mat')&&t.date&&t.date!==today()?dName(t.date):'',where==='azi'&&t.date&&t.date<today()?'restantă, '+dName(t.date).toLowerCase():'',t.time,where!=='mat'?esc(sName(t.subj)):'',n?cnt(n,'o sesiune','sesiuni'):''].filter(Boolean).join(', ');
+ const st=where==='azi'&&!t.done?`<button class="ic star" data-star="${esc(t.id)}" aria-pressed="${t.top===today()}" aria-label="Importantă: ${esc(t.text)}"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="1.7"><path d="M12 3.600l2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.600 9.700l5.800-.8z"/></svg></button>`:'';
+ return`<div class="task"><label class="c"><input type="checkbox" data-done="${esc(t.id)}"${t.done?' checked':''} aria-label="Gata: ${esc(t.text)}"></label><button class="t${t.done?' done':''}" data-task="${esc(t.id)}">${esc(t.text)}${sub?`<span class="mut sm">${sub}</span>`:''}</button>${st}</div>`}
 function renderTodo(){
  const d=today(),o=pending(),late=o.filter(t=>t.date&&t.date<d),fin=S.tasks.filter(t=>t.done&&t.done>addD(d,-7)).sort((a,b)=>b.done.localeCompare(a.done)||b.ts-a.ts),op=$('#tl details')?.open;
  const g=(l,a,x='')=>a.length?`<div class="row"><h2>${l}</h2>${x}</div>${a.map(t=>row(t,'list')).join('')}`:'';
@@ -314,56 +479,159 @@ function renderTodo(){
 function eventsOn(d){const a=+new Date(d+'T00:00'),b=+new Date(addD(d,1)+'T00:00');
  return S.cal.ev.filter(e=>e.d0?e.d0<=d&&d<e.d1:e.a<b&&(e.b>a||e.a===e.b&&e.a>=a)).map(e=>{const st=e.a>=a,en=e.b<=b;
   return{t:e.t,time:!e.d0&&st?hm(e.a):'',w:e.d0||!st&&!en?'toată ziua':!st?'până la '+hm(e.b):en&&e.b>e.a?hm(e.a)+'–'+hm(e.b):en?hm(e.a):'de la '+hm(e.a)}})}
-const evRow=e=>`<div class="task ev"><span class="c"></span><div class="t">${esc(e.t)}<span class="mut sm">${e.w}</span></div></div>`;
+const mark=(t,w,attr='',c='')=>`<div class="task ev ${c}"><span class="c"></span>${attr?`<button class="t" ${attr}>`:'<div class="t">'}${esc(t)}<span class="mut sm">${esc(w)}</span>${attr?'</button>':'</div>'}</div>`;
+// Orarul: ziua, semestrul, vacanța și săptămâna impară sau pară
+const odd=d=>((Math.round((at(monday(d))-at(S.sch.ref))/6048e5)+S.sch.par)%2+2)%2===1;
+function clsOn(d){const c=S.sch,w=(at(d).getDay()+6)%7;if(c.end&&d>c.end||c.offA&&c.offB&&d>=c.offA&&d<=c.offB)return[];return S.cls.filter(x=>+x.day===w&&(!x.wk||(x.wk==='odd')===odd(d))).sort((a,b)=>a.a.localeCompare(b.a))}
+const clsSub=(c,wk)=>[c.a+'–'+c.b,sName(c.subj),c.room&&'sala '+c.room,wk&&c.wk?(c.wk==='odd'?'săptămâni impare':'săptămâni pare'):''].filter(Boolean).join(', ');
+const exams=()=>S.subj.flatMap(m=>m.ex.map(e=>({...e,sid:m.id,sub:m.name}))).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+const exOn=d=>exams().filter(e=>e.date===d);
+const fixed=d=>[...exOn(d).map(e=>[e.time||'',mark(e.t+', '+e.sub,e.time||'toată ziua',`data-mat="${esc(e.sid)}"`,'ex')]),...eventsOn(d).map(e=>[e.time,mark(e.t,e.w)]),...clsOn(d).map(c=>[c.a,mark(c.t,clsSub(c),`data-cls="${esc(c.id)}"`)])];
+const byKey=(p,q)=>p[0].localeCompare(q[0]),html=a=>a.sort(byKey).map(y=>y[1]).join('');
+function renderAzi(){
+ const d=today(),o=pending(),top=o.filter(t=>t.top===d),rest=o.filter(t=>t.top!==d&&t.date&&t.date<=d),fin=S.tasks.filter(t=>t.done===d),nx=exams().find(e=>e.date>d&&e.date<=addD(d,45)),op=$('#al details')?.open;
+ $('#ad').textContent=cap(fmt(d,{weekday:'long',day:'numeric',month:'long'}));
+ const prog=[...fixed(d),...rest.filter(t=>t.time&&t.date===d).map(t=>[t.time,row(t,'azi')])],easy=rest.filter(t=>!t.time||t.date<d),h=(l,x)=>x?`<h2>${l}</h2>${x}`:'';
+ const m=nx&&S.subj.find(x=>x.id===nx.sid),pc=m&&pct(m);
+ const all=(nx?`<button class="sb" data-mat="${esc(nx.sid)}" style="padding-top:0"><div class="row"><span>${esc(nx.t)}, ${esc(nx.sub)}</span><b>${ends(nx.date)}</b></div>${pc===null?'':`<div style="margin-top:8px">${bar(pc)}</div><span class="mut sm" style="display:block;margin-top:4px">${pc}% învățat</span>`}</button>`:'')
+  +h('Importante',top.map(t=>row(t,'azi')).join('')||(rest.length>1?'<p class="mut sm" style="padding:6px 0">Apasă steaua la cel mult 3 sarcini și rămân sus toată ziua.</p>':''))
+  +h('Program',html(prog))+h('Sarcini',easy.map(t=>row(t,'azi')).join(''))
+  +h('Obiceiuri',S.habits.map(x=>`<div class="task"><label class="c"><input type="checkbox" data-hd="${esc(x.id)}"${x.days[d]?' checked':''} aria-label="${esc(x.name)}"></label><button class="t${x.days[d]?' done':''}" data-habit="${esc(x.id)}">${esc(x.name)}</button><span class="mut sm">${inWeek(x,monday(d))}/${x.goal}</span></div>`).join(''))
+  +(fin.length?`<details${op?' open':''}><summary>Terminate azi: ${fin.length}</summary>${fin.map(t=>row(t,'list')).join('')}</details>`:'');
+ $('#al').innerHTML=all||'<p class="mut" style="padding:12px 0">Nimic pe azi. Apasă + ca să adaugi o sarcină sau pornește timerul.</p>'}
+function star(id){const d=today(),t=S.tasks.find(x=>x.id===id),on=t.top===d;if(!on&&pending().filter(x=>x.top===d).length>2)return toast('Ai deja 3 importante. Scoate una întâi.');
+ save({tasks:S.tasks.map(x=>x.id===id?{...x,top:on?'':d}:x)})}
 function renderPlan(){
- const d=today();$('#pl').innerHTML=WD.map((l,i)=>{const x=addD(week,i),a=[...eventsOn(x).map(e=>[e.time,evRow(e)]),...S.tasks.filter(t=>t.date===x).sort(byTime).map(t=>[t.time||'99',row(t,'plan')])].sort((p,q)=>p[0].localeCompare(q[0]));
-  return`<div class="pd${x===d?' now':x<d?' past':''}"><div class="n">${l}<b>${+x.slice(8)}</b></div><div>${a.map(y=>y[1]).join('')}</div><button class="ic" data-day="${x}" aria-label="Adaugă ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`}).join('')}
+ const d=today();$('#pl').innerHTML=WD.map((l,i)=>{const x=addD(week,i),a=[...fixed(x),...S.tasks.filter(t=>t.date===x).sort(byTime).map(t=>[t.time||'99',row(t,'plan')])];
+  return`<div class="pd${x===d?' now':x<d?' past':''}"><div class="n">${l}<b>${+x.slice(8)}</b></div><div>${html(a)}</div><button class="ic" data-day="${x}" aria-label="Adaugă ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`}).join('')}
+const DAYS=['Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă','Duminică'];
+function renderOrar(){pick('#op',odd(today())?1:0);
+ $('#ol').innerHTML=DAYS.map((l,i)=>{const a=S.cls.filter(c=>+c.day===i).sort((x,y)=>x.a.localeCompare(y.a));return a.length?`<h2>${l}</h2>`+a.map(c=>`<button class="li" style="width:100%" data-cls="${esc(c.id)}"><span class="t">${esc(c.t)}<span class="mut sm">${esc(clsSub(c,true))}</span></span></button>`).join(''):''}).join('')||'<p class="mut" style="padding:20px 0 6px">Scrie o dată cursurile, seminarele și laboratoarele, iar ele apar singure în Plan și în Azi.</p>';
+ $$('[data-s]').forEach(i=>{if(i!==document.activeElement)i.value=S.sch[i.dataset.s]||'';i.closest('.fld').classList.toggle('nul',!i.value)})}
+
+/* ---- Materii ---- */
+const pct=m=>m.ch.length?Math.round(m.ch.reduce((n,c)=>n+c.l,0)/m.ch.length*50):null;
+const nextEx=m=>m.ex.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+function renderMats(){
+ const w=monday(today()),a=[...S.subj].sort((x,y)=>(nextEx(x)?.date||'9').localeCompare(nextEx(y)?.date||'9')||x.ts-y.ts);
+ $('#ml').innerHTML=a.map(m=>{const p=pct(m),e=nextEx(m),t=since(w,l=>l.subj===m.id);
+  return`<button class="sb" data-mat="${esc(m.id)}"><div class="row"><b style="font-size:17px">${esc(m.name)}</b><b>${p===null?'':p+'%'}</b></div>${p===null?'':bar(p)}<span class="mut sm">${[e?esc(e.t)+' '+ends(e.date):'',dur(t)+' săptămâna asta'].filter(Boolean).join(', ')}</span></button>`}).join('')
+  ||'<p class="mut" style="padding:20px 0">Scrie sus materiile. La fiecare pui examene, capitole și punctaj, iar timpul din timer se adună singur.</p>'}
+const LV=['neînceput','parcurs','știut'],nr=n=>String(Math.round(n*100)/100).replace('.',',');
+function renderMat(){
+ const m=S.subj.find(x=>x.id===mid);if(!m)return go('mats');const p=pct(m),id=esc(m.id);
+ $('#mn').textContent=m.name;
+ $('#mh').innerHTML=(p===null?'':bar(p))+`<div class="cols" style="margin:12px 0 6px">${[['Învățat',p===null?'fără capitole':p+'%'],['Săptămâna asta',dur(since(monday(today()),l=>l.subj===m.id))],['În total',dur(since('',l=>l.subj===m.id))]].map(([l,v])=>`<div><span class="mut sm">${l}</span><b>${v}</b></div>`).join('')}</div>`;
+ $('#mx').innerHTML=[...m.ex].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<button class="li${e.date<today()?' done':''}" style="width:100%" data-it="exam:${esc(e.id)}"><span class="t">${esc(e.t)}<span class="mut sm">${cap(fmt(e.date,{weekday:'long',day:'numeric',month:'long'}))}${e.time?', '+e.time:''}</span></span><b>${ends(e.date)}</b></button>`).join('')||'<p class="mut sm" style="padding:6px 0">Pui data și vezi câte zile mai sunt.</p>';
+ $('#mc').innerHTML=m.ch.map(c=>`<div class="li"><button class="lv" data-lv="${esc(c.id)}" data-l="${c.l}" aria-label="${esc(c.t)}: ${LV[c.l]}. Schimbă."><i></i></button><button class="t" data-it="ch:${esc(c.id)}">${esc(c.t)}</button><span class="mut sm">${LV[c.l]}</span></div>`).join('')||'<p class="mut sm" style="padding:8px 0">Un capitol parcurs contează pe jumătate, unul știut întreg. Apeși pe cerc ca să-l schimbi.</p>';
+ const got=m.pt.reduce((n,x)=>n+(x.got||0),0),left=Math.max(0,m.total-m.pt.reduce((n,x)=>n+(x.got===''?0:x.max),0)),need=m.pass-got;
+ $('#mp').innerHTML=m.pt.map(x=>`<button class="li" style="width:100%" data-it="pt:${esc(x.id)}"><span class="t">${esc(x.t)}</span><b>${x.got===''?'<span class="mut" style="font-weight:400">încă nu</span>':nr(x.got)} din ${nr(x.max)}</b></button>`).join('')
+  +`<p class="${m.pt.length?'':'mut '}sm" style="padding:10px 0">${!m.pt.length?'Adaugă laboratorul, parțialul, examenul și vezi cât îți mai trebuie.':need<=0?`Ai ${nr(got)} din ${nr(m.total)}. Ai trecut pragul de ${nr(m.pass)}.`:need>left?`Ai ${nr(got)} din ${nr(m.total)}. Mai sunt ${nr(left)} puncte de luat, iar până la prag îți trebuie ${nr(need)}.`:`Ai ${nr(got)} din ${nr(m.total)}. Îți mai trebuie ${nr(need)} din cele ${nr(left)} puncte rămase.`}</p>`;
+ $$('[data-p2]').forEach(i=>{if(i!==document.activeElement)i.value=nr(m[i.dataset.p2])});
+ const t=pending().filter(x=>x.subj===m.id),j=S.log.filter(l=>l.subj===m.id).sort((a,b)=>b.ts-a.ts).slice(0,5);
+ $('#mt').innerHTML=(t.length?'<h2>Sarcini</h2>'+t.map(x=>row(x,'mat')).join(''):'')+(j.length?'<h2>Ultimele sesiuni</h2>'+j.map(l=>logRow(l,true)).join(''):'')}
+
+/* ---- Statistici ---- */
+const logRow=(l,day)=>`<button class="li" style="width:100%" data-it="log:${esc(l.id)}"><span class="t">${esc(l.note||S.tasks.find(t=>t.id===l.task)?.text||sName(l.subj)||'Sesiune')}<span class="mut sm">${[day?dName(l.d):'',hm(l.ts),l.note||S.tasks.find(t=>t.id===l.task)?esc(sName(l.subj)):''].filter(Boolean).join(', ')}</span></span><b>${dur(l.min)}</b></button>`;
+const ADV=['lunea','marțea','miercurea','joia','vinerea','sâmbăta','duminica'];
+function renderStat(){
+ const w0=monday(today()),ws=Array.from({length:8},(_,i)=>addD(w0,7*(i-7))),v=ws.map(w=>sum(S.log.filter(l=>l.d>=w&&l.d<addD(w,7)))),g=S.set.goal*60,mx=Math.max(60,g,...v),H=130;
+ let out=`<p class="mut sm">${sw===7?'Săptămâna asta':cap(wName(ws[sw]))}</p><p style="font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.2">${dur(v[sw])}</p>${g?`<p class="mut sm">${v[sw]>=g?'Obiectiv atins':'din '+S.set.goal+' h, cât ți-ai propus'}</p>`:''}<div class="bars">${g?`<hr style="bottom:${25+g/mx*H}px"><span class="mut" style="position:absolute;right:0;font-size:13px;bottom:${27+g/mx*H}px">${S.set.goal} h</span>`:''}${v.map((n,i)=>`<button data-sw="${i}"${i===sw?' class="on"':''} aria-pressed="${i===sw}" aria-label="${wName(ws[i])}: ${dur(n)}"><i style="height:${n/mx*H}px"></i>${+ws[i].slice(8)}.${ws[i].slice(5,7)}</button>`).join('')}</div>`;
+ const fl=S.log.reduce((m,l)=>l.d<m?l.d:m,today()),from=fl>ws[0]?fl:ws[0],days=Math.round((at(today())-at(from))/864e5)+1;
+ out+='<h2>Când lucrezi cel mai bine</h2>';
+ if(days<14)out+='<p class="mut sm" style="padding:6px 0">Apare după două săptămâni de folosire, ca să nu te judece după câteva zile.</p>';
+ else{const n=Array(7).fill(0),m=Array(7).fill(0);for(let i=0;i<days;i++)n[(at(addD(from,i)).getDay()+6)%7]++;S.log.forEach(l=>{if(l.d>=from)m[(at(l.d).getDay()+6)%7]+=l.min});const a=m.map((x,i)=>Math.round(x/n[i])),b=Math.max(...a);
+  out+=`<p class="mut sm">Cel mai mult lucrezi ${ADV[a.indexOf(b)]}. Medii pe zi din ultimele ${cnt(Math.round(days/7),'','săptămâni')}.</p>`+a.map((x,i)=>hrow(DAYS[i],x,b)).join('')}
+ const cutD=[w0,addD(w0,-21),''][per],by={};S.log.forEach(l=>{if(l.d>=cutD){const k=sName(l.subj)?l.subj:'';by[k]=(by[k]||0)+l.min}});const e=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ out+=`<h2 style="margin-bottom:10px">Pe materii</h2><div class="seg" id="sp">${['Săptămâna asta','4 săptămâni','Tot'].map((l,i)=>`<button data-v="${i}"${i===per?' class="on"':''} aria-pressed="${i===per}">${l}</button>`).join('')}</div><div style="margin-top:8px">${e.map(([k,m])=>hrow(sName(k)||'Fără materie',m,e[0][1])).join('')||'<p class="mut sm" style="padding:6px 0">Nicio sesiune în perioada asta.</p>'}</div>`;
+ const j=[...S.log].sort((a,b)=>b.ts-a.ts).slice(0,30);let day='';
+ out+='<h2>Jurnal</h2>'+(j.map(l=>{const h=l.d!==day?`<p class="mut sm" style="padding-top:14px">${dName(l.d)}</p>`:'';day=l.d;return h+logRow(l)}).join('')||'<p class="mut sm" style="padding:6px 0">Sesiunile terminate apar aici, cu notițele tale.</p>');
+ $('#sl').innerHTML=out}
+const hrow=(l,m,mx)=>`<div class="hr"><div class="row"><span>${esc(l)}</span><b>${dur(m)}</b></div>${bar(mx?m/mx*100:0)}</div>`;
+
+/* ---- Obiceiuri ---- */
 const inWeek=(h,w)=>WD.reduce((s,_,i)=>s+(h.days[addD(w,i)]?1:0),0);
 function streak(h){let n=0;
  if(h.goal>6){let x=today();if(!h.days[x])x=addD(x,-1);while(h.days[x]){n++;x=addD(x,-1)}return n>1?cnt(n,'','zile')+' la rând':''}
  let w=monday(today());if(inWeek(h,w)<h.goal)w=addD(w,-7);while(inWeek(h,w)>=h.goal){n++;w=addD(w,-7)}return n>1?cnt(n,'','săptămâni')+' la rând':''}
+// Luna întreagă: fiecare zi se poate bifa și de aici
+function renderMonth(){const d=today(),a=mon+'-01',off=(at(a).getDay()+6)%7,n=new Date(+mon.slice(0,4),+mon.slice(5),0).getDate();
+ $('#hl').innerHTML=S.habits.map(h=>{const ds=Array.from({length:n},(_,i)=>addD(a,i)),k=ds.filter(x=>h.days[x]).length;
+  return`<div class="hb"><div class="row"><button class="h" data-habit="${esc(h.id)}">${esc(h.name)}</button><span style="font-weight:600">${k===1?'o zi':cnt(k,'','zile')}</span></div><div class="mo">${ds.map((x,i)=>`<button${i?'':` style="grid-column:${off+1}"`} data-h="${esc(h.id)}" data-d="${x}"${h.days[x]?' class="on"':''}${x>d?' disabled':''} aria-pressed="${!!h.days[x]}" aria-label="${esc(h.name)}, ${fmt(x,{day:'numeric',month:'long'})}"><i>${i+1}</i></button>`).join('')}</div></div>`}).join('')}
 function renderHab(){
+ $('#hv').textContent=hv==='w'?'Vezi luna întreagă':'Vezi săptămâna';$('#hv').hidden=!S.habits.length;if(hv==='m'&&S.habits.length)return renderMonth();
  const d=today(),ds=WD.map((_,i)=>addD(week,i));
  $('#hl').innerHTML=S.habits.length?`<div class="wk" style="padding:4px 0 8px" aria-hidden="true">${WD.map((l,i)=>`<span${ds[i]===d?' class="now"':''}>${l}</span>`).join('')}</div>`+S.habits.map(h=>{const s=streak(h);
   return`<div class="hb"><div class="row"><button class="h" data-habit="${esc(h.id)}">${esc(h.name)}${s?`<span class="mut sm">${s}</span>`:''}</button><span class="${inWeek(h,week)>=h.goal?'':'mut'}" style="font-weight:600">${inWeek(h,week)}/${h.goal}</span></div><div class="wk">${ds.map(x=>`<button data-h="${esc(h.id)}" data-d="${x}"${h.days[x]?' class="on"':''}${x>d?' disabled':''} aria-pressed="${!!h.days[x]}" aria-label="${esc(h.name)}, ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><i><svg width="16" height="16" viewBox="0 0 16 16" stroke-width="2.4"><path d="M3.5 8.5l3 3 6-7"/></svg></i></button>`).join('')}</div></div>`}).join('')
   :'<p class="mut" style="padding:20px 0">Apasă + ca să adaugi un obicei, de exemplu „Citit” de 5 ori pe săptămână. Apoi bifezi aici zilele în care l-ai făcut.</p>'}
-function renderNav(){const lim=tab==='hab'&&week>=monday(today());$$('.mnav').forEach(e=>e.innerHTML=`<button class="ic" data-m="-7" aria-label="Săptămâna anterioară">${ARR(-1)}</button><span aria-live="polite">${wName(week)}</span><button class="ic" data-m="7" aria-label="Săptămâna următoare"${lim?' style="visibility:hidden"':''}>${ARR(1)}</button>`)}
+function renderNav(){const m=tab==='hab'&&hv==='m',lim=tab==='hab'&&(m?mon>=today().slice(0,7):week>=monday(today())),u=m?'Luna':'Săptămâna';
+ $$('.mnav').forEach(e=>e.innerHTML=`<button class="ic" data-m="-1" aria-label="${u} anterioară">${ARR(-1)}</button><span aria-live="polite" style="text-align:center">${m?cap(fmt(mon+'-01',{month:'long',year:'numeric'})):wName(week)}${tab==='plan'&&S.cls.some(c=>c.wk)?`<span class="mut sm" style="display:block;font-weight:400">săptămână ${odd(week)?'impară':'pară'}</span>`:''}</span><button class="ic" data-m="1" aria-label="${u} următoare"${lim?' style="visibility:hidden"':''}>${ARR(1)}</button>`)}
 function renderSet(){
  $$('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=S.set[i.dataset.k]});$$('[data-c]').forEach(i=>i.checked=S.set[i.dataset.c]);
+ if($('#vol')!==document.activeElement)$('#vol').value=S.set.vol;
+ $('#ps').innerHTML=S.set.pre.map((p,i)=>`<div class="fld"><span>${p[0]}/${p[1]}, pauză lungă ${p[2]}</span><button class="act" data-px="${i}">Șterge</button></div>`).join('')||'<p class="mut sm" style="padding:6px 0">Niciun preset.</p>';
  renderCal();
- $('#lb').textContent='Datele stau doar pe telefon. Exportă un backup o dată pe lună și păstrează fișierul în altă parte. '+(S.set.lastBackup?'Ultimul backup: '+fmt(S.set.lastBackup,{day:'numeric',month:'long',year:'numeric'})+'.':'Încă n-ai făcut niciunul.')}
-function renderCal(){const c=S.cal,on=!!c.url;$('#cf').hidden=on;$('#cn').hidden=!on;
- $('#cs').textContent=busy?'Se sincronizează…':!on?'Evenimentele tale apar în Plan, iar sarcinile cu oră se trec în Google Calendar, într-un calendar numit „Timp”.'
-  :(calErr?calErr+' ':'')+(c.at?`Ultima sincronizare: ${dName(ymd(new Date(c.at))).toLowerCase()} la ${hm(c.at)}.`:'')+(calErr?'':' Sarcinile le schimbi din Timp, nu din Google.')}
-function render(){({timer:renderTimer,todo:renderTodo,plan:renderPlan,hab:renderHab,set:renderSet})[tab]();if(tab!=='timer')paint();renderNav()}
-function go(t){tab=t;week=monday(today());$$('nav [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});$$('main>section').forEach(s=>s.hidden=s.id!==t);render();scrollTo(0,0)}
+ $('#lb').textContent=(S.cal.v>2?'Datele stau pe dispozitivele tale și în contul tău Google, unde se face singură o copie pe zi. Poți păstra și un fișier. ':'Datele stau doar pe dispozitivul ăsta. Exportă un backup o dată pe lună și păstrează fișierul în altă parte. ')+(S.set.lastBackup?'Ultimul backup: '+fmt(S.set.lastBackup,{day:'numeric',month:'long',year:'numeric'})+'.':'Încă n-ai făcut niciunul.')}
+function renderCal(){const c=S.cal,on=!!c.url,v3=c.v>2;$('#cf').hidden=on;$('#cn').hidden=!on;$('#cb').hidden=!v3;$('#cv').hidden=v3;
+ $('#cs').textContent=busy?'Se sincronizează…':!on?'Evenimentele din Google apar în Plan, sarcinile cu oră și orarul se trec în calendarul „Timp”, iar toate datele aplicației se țin la fel pe telefon și pe laptop. Datele trec prin contul tău Google.'
+  :(calErr?calErr+' ':'')+(c.at?`Ultima sincronizare: ${dName(ymd(new Date(c.at))).toLowerCase()} la ${hm(c.at)}.`:'')+(calErr?'':v3?' Sarcinile le schimbi din Timp, nu din Google.':' Calendarul merge, dar pentru laptop și copii automate scriptul trebuie actualizat.')}
+const NAVT={azi:'azi',todo:'azi',hab:'azi',timer:'timer',stat:'timer',plan:'plan',orar:'plan',mats:'mats',mat:'mats'};
+function render(){({azi:renderAzi,timer:renderTimer,stat:renderStat,todo:renderTodo,plan:renderPlan,orar:renderOrar,hab:renderHab,mats:renderMats,mat:renderMat,set:renderSet})[tab]();if(tab!=='timer'){showBig();paint()}renderNav()}
+function go(t){tab=t;week=monday(today());mon=today().slice(0,7);sw=7;$('#cl').innerHTML='';
+ $$('nav [data-t],#az [data-t]').forEach(x=>{const on=x.closest('nav')?x.dataset.t===NAVT[t]:x.dataset.t===t;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+ $('#az').hidden=NAVT[t]!=='azi';$$('main>section').forEach(s=>s.hidden=s.id!==t);render();scrollTo(0,0)}
+$$('.back').forEach(b=>b.innerHTML=ARR(-1)+({timer:'Timer',plan:'Plan',mats:'Materii'})[b.dataset.t]);
 let tt;function toast(msg,label,fn){clearTimeout(tt);const b=$('#tb');$('#tm').textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('#toast').hidden=true;fn()};$('#toast').hidden=false;tt=setTimeout(()=>$('#toast').hidden=true,7000)}
 
 /* ---- Sarcini și obiceiuri ---- */
-const free=id=>S.timer.task===id?{timer:{...S.timer,task:''}}:{};
+const free=id=>S.timer.task===id?{timer:{...S.timer,task:''}}:S.timer.subj===id?{timer:{...S.timer,subj:''}}:{};
 function check(id,on){const t=S.tasks.find(x=>x.id===id);if(!t)return;const old=S.timer.task;
  save({tasks:S.tasks.map(x=>x.id===id?{...x,done:on?today():''}:x),...(on?free(id):{})});
  if(on)toast('Gata: '+(t.text.length>40?t.text.slice(0,38)+'…':t.text),'Anulează',()=>{check(id,false);if(old===id)T({task:id})})}
+// Un singur formular pentru tot: ce câmpuri arată (f) și ce spune, după tip
+const KD={task:{ph:'Ce ai de făcut?',no:'Scrie ce ai de făcut.',del:'Șterge sarcina',gone:'Sarcina a fost ștearsă.',f:['fSu','fT']},
+ habit:{ph:'Ce vrei să faci des?',no:'Scrie numele obiceiului.',del:'Șterge obiceiul',gone:'Obiceiul a fost șters.',f:['fH']},
+ subj:{ph:'Numele materiei',no:'Scrie numele materiei.',del:'Șterge materia',gone:'Materia a fost ștearsă.',f:[]},
+ cls:{ph:'Curs, seminar, laborator',no:'Scrie ce oră e: curs, seminar, laborator.',del:'Șterge din orar',gone:'Ora a fost ștearsă din orar.',f:['fSu','fC']},
+ exam:{ph:'Examen, colocviu, parțial',no:'Scrie ce fel de examen e.',del:'Șterge examenul',gone:'Examenul a fost șters.',f:['fT']},
+ ch:{ph:'Numele capitolului',no:'Scrie numele capitolului.',del:'Șterge capitolul',gone:'Capitolul a fost șters.',f:['fS']},
+ pt:{ph:'Laborator, parțial, examen',no:'Scrie pentru ce e punctajul.',del:'Șterge punctajul',gone:'Punctajul a fost șters.',f:['fP']},
+ log:{ph:'Ce ai făcut în sesiune?',del:'Șterge sesiunea',gone:'Sesiunea a fost ștearsă.',f:['fSu']}};
+const COL={task:'tasks',habit:'habits',subj:'subj',cls:'cls',log:'log'},SUB={exam:'ex',ch:'ch',pt:'pt'};
+const listOf=(k,sid)=>COL[k]?S[COL[k]]:S.subj.find(m=>m.id===sid)?.[SUB[k]]||[];
+const patch=(k,a,sid)=>COL[k]?{[COL[k]]:a}:{subj:S.subj.map(m=>m.id===sid?{...m,[SUB[k]]:a}:m)};
 function openF(kind,x,pre={}){
- edit=x||null;const v=x||pre;F={kind,date:v.date||'',goal:v.goal||7};
- $('#ft').textContent=x?'Editează':'Adaugă';$('#fk').hidden=!!x;$('#ft2').value=v.text||v.name||'';$('#fh').value=v.time||'';
- $('#foc').hidden=!x||kind!=='task'||!!x.done;$('#del').hidden=!x;$('#del').textContent=kind==='task'?'Șterge sarcina':'Șterge obiceiul';$('#fe').hidden=true;$('#toast').hidden=true;
+ edit=x||null;const v=x||pre,K=KD[kind],set=(i,y)=>$(i).value=y??'';F={kind,sid:mid,date:v.date||(kind==='exam'?addD(today(),14):''),goal:v.goal||7,l:v.l||0,day:v.day??(at(today()).getDay()+6)%7,wk:v.wk||''};
+ $('#ft').textContent=x?'Editează':'Adaugă';$('#fk').hidden=!!x||!pre.pick;set('#ft2',kind==='log'?v.note:v.text||v.name||v.t);set('#fh',v.time);set('#fo',v.got===''||v.got==null?'':nr(v.got));set('#fm',v.max?nr(v.max):'');set('#fa',v.a||'08:00');set('#fb',v.b||'10:00');set('#fr',v.room);
+ $('#fs').innerHTML='<option value="">fără</option>'+S.subj.map(m=>`<option value="${esc(m.id)}"${m.id===v.subj?' selected':''}>${esc(m.name)}</option>`).join('');
+ $('#foc').hidden=!x||kind!=='task'||!!x.done;$('#del').hidden=!x;$('#del').textContent=K.del;$('#fe').hidden=true;$('#toast').hidden=true;
  syncF();$('main').inert=$('nav').inert=true;$('#sheet').hidden=false;$('#sheet').scrollTop=0;if(!x)$('#ft2').focus()}
 function syncF(){
- const k=F.kind==='task',d=today();pick('#fk',F.kind);$('#fT').hidden=!k;$('#fH').hidden=k;$('#ft2').placeholder=k?'Ce ai de făcut?':'Ce vrei să faci des?';$('#ft2').setAttribute('aria-label',k?'Sarcina':'Obiceiul');
- $('#fd').value=F.date;$$('.fw').forEach(e=>e.hidden=!F.date);$('#fhl').classList.toggle('nul',!$('#fh').value);const m=addD(d,1),on=!F.date?3:F.date===d?0:F.date===m?1:2;
+ const K=KD[F.kind],ex=F.kind==='exam',d=today();pick('#fk',F.kind);['fSu','fT','fH','fS','fP','fC'].forEach(i=>$('#'+i).hidden=!K.f.includes(i)||i==='fSu'&&!S.subj.length);$('#ft2').placeholder=K.ph;$('#ft2').setAttribute('aria-label',K.ph);
+ $('#fd').value=F.date;$$('.fw').forEach(e=>e.hidden=!F.date);$('#fhl').classList.toggle('nul',!$('#fh').value);const m=addD(d,1),on=!F.date?3:F.date===d?0:F.date===m?1:2;$('#fch').hidden=ex;
  $('#fch').innerHTML=[['Azi',d],['Mâine',m],['Altă zi',addD(d,2)],['Oricând','']].map(([l,v],i)=>`<button type="button" data-v="${v}" aria-pressed="${i===on}"${i===on?' class="on"':''}>${l}</button>`).join('');
- $('#fg').innerHTML=WD.map((_,i)=>`<button type="button" data-v="${i+1}">${i+1}</button>`).join('');pick('#fg',F.goal)}
+ $('#fg').innerHTML=WD.map((_,i)=>`<button type="button" data-v="${i+1}">${i+1}</button>`).join('');$('#fz').innerHTML=WD.map((l,i)=>`<button type="button" data-v="${i}">${l}</button>`).join('');pick('#fg',F.goal);pick('#fz',F.day);pick('#fw2',F.wk);pick('#fv',F.l)}
 function closeF(){document.activeElement?.blur();$('#sheet').hidden=true;$('main').inert=$('nav').inert=false;if(fresh)location.reload()}
+const oops=(m,i)=>{$('#fe').textContent=m;$('#fe').hidden=false;$(i).focus()},dec=i=>{const v=$(i).value.trim().replace(',','.');return v===''?'':+v};
 function keep(){
- const v=$('#ft2').value.trim(),k=F.kind==='task';if(!v){$('#fe').textContent=k?'Scrie ce ai de făcut.':'Scrie numele obiceiului.';$('#fe').hidden=false;$('#ft2').focus();return}
- const time=F.date?$('#fh').value:'',base=edit||{id:uid(),ts:Date.now()},put=(a,x)=>edit?a.map(y=>y.id===x.id?x:y):[...a,x];
- if(k){const date=F.date,t={done:'',...base,text:v,date,time};save({tasks:put(S.tasks,t)});if(tab==='plan'&&date){week=monday(date);render()}return t}
- const h={days:{},...base,name:v,goal:F.goal};save({habits:put(S.habits,h)});return h}
-$('#f').onsubmit=e=>{e.preventDefault();const n=!edit,k=F.kind,x=keep();if(!x)return;closeF();if(n&&k==='habit'&&tab!=='hab')go('hab');else if(n&&k==='task'&&(tab==='hab'||tab==='set'))go(x.date?'plan':'todo')};
-$('#foc').onclick=()=>{const t=keep();if(!t)return;closeF();go('timer');if(S.timer.mode!=='focus')stop('focus');T({task:t.id});if(!S.timer.end)start()};
-$('#del').onclick=()=>{const x=edit,k=F.kind==='task'?'tasks':'habits',old=S[k],tk=S.timer.task;closeF();save({[k]:old.filter(y=>y.id!==x.id),...free(x.id)});
- toast(k==='tasks'?'Sarcina a fost ștearsă.':'Obiceiul a fost șters.','Anulează',()=>{save({[k]:[...S[k],x].sort((a,b)=>a.ts-b.ts)});if(tk===x.id)T({task:tk})})};
+ const v=$('#ft2').value.trim(),k=F.kind;if(!v&&KD[k].no)return oops(KD[k].no,'#ft2');
+ const time=F.date?$('#fh').value:'',subj=$('#fs').value,b=edit||{id:uid(),ts:Date.now()};let x,also={};
+ if(k==='task'){x={done:'',...b,text:v,date:F.date,time,subj};if(edit&&(edit.subj||'')!==subj&&S.log.some(l=>l.task===x.id))also={log:S.log.map(l=>l.task===x.id?{...l,subj}:l)}}
+ else if(k==='habit')x={days:{},...b,name:v,goal:F.goal};
+ else if(k==='subj')x={pass:50,total:100,ch:[],ex:[],pt:[],...b,name:v};
+ else if(k==='exam')x={...b,t:v,date:F.date,time};
+ else if(k==='ch')x={...b,t:v,l:F.l};
+ else if(k==='pt'){const got=dec('#fo'),max=dec('#fm');if(!(max>0))return oops('Scrie din câte puncte e, de exemplu 20.','#fm');if(got!==''&&!(got>=0))return oops('Punctajul obținut trebuie să fie un număr.','#fo');x={...b,t:v,got,max}}
+ else if(k==='cls'){const a=$('#fa').value,z=$('#fb').value;if(!a||!z||z<=a)return oops('Ora de final trebuie să fie după cea de început.','#fb');x={...b,t:v,subj,day:F.day,a,b:z,room:$('#fr').value.trim(),wk:F.wk}}
+ else x={...b,note:v,subj};
+ const l=listOf(k,F.sid);save({...patch(k,l.some(y=>y.id===x.id)?l.map(y=>y.id===x.id?x:y):[...l,x],F.sid),...also});if(k==='task'&&tab==='plan'&&x.date){week=monday(x.date);render()}return x}
+$('#f').onsubmit=e=>{e.preventDefault();const n=!edit,k=F.kind,x=keep();if(!x)return;closeF();if(!n)return;
+ if(k==='habit'&&!['hab','azi'].includes(tab))go('hab');else if(k==='task'){if(['hab','set','stat','orar','mats'].includes(tab))go(x.date?'plan':'todo');else if(tab==='azi'&&x.date!==today())toast(x.date?'Adăugată: '+dName(x.date).toLowerCase()+'.':'Adăugată la Oricând.')}};
+// Pornește focusul pe o sarcină sau pe o materie
+function focusOn(p){go('timer');if(S.timer.mode!=='focus')stop('focus');T({task:'',subj:'',...p});if(!S.timer.end)start()}
+$('#foc').onclick=()=>{const t=keep();if(!t)return;closeF();focusOn({task:t.id})};
+$('#del').onclick=()=>{const x=edit,{kind:k,sid}=F,tm=S.timer;closeF();if(k==='subj'&&tab==='mat')go('mats');save({...patch(k,listOf(k,sid).filter(y=>y.id!==x.id),sid),...free(x.id)});
+ toast(KD[k].gone,'Anulează',()=>{save(patch(k,[...listOf(k,sid),x].sort((a,b)=>a.ts-b.ts),sid));if(tm.task===x.id||tm.subj===x.id)T({task:tm.task,subj:tm.subj})})};
 $('#cancel').onclick=closeF;
 $('#ft2').oninput=()=>$('#fe').hidden=true;
 $('#fk').onclick=e=>{const v=e.target.dataset.v;if(v){F.kind=v;$('#fe').hidden=true;syncF()}};
@@ -371,6 +639,7 @@ $('#fch').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;F.date=
 $('#fh').oninput=syncF;
 $('#fd').onchange=e=>{if(e.target.value)F.date=e.target.value;syncF()};
 $('#fg').onclick=e=>{const v=e.target.dataset.v;if(v){F.goal=+v;pick('#fg',v)}};
+[['#fz','day',1],['#fv','l',1],['#fw2','wk']].forEach(([i,k,n])=>$(i).onclick=e=>{const v=e.target.dataset.v;if(v!==undefined){F[k]=n?+v:v;pick(i,v)}});
 
 /* ---- Durata, reglată direct de pe ecranul timerului ---- */
 const setMin=(k,v)=>save({set:{...S.set,[k]:Math.min(LIM[k][1],Math.max(LIM[k][0],v))}});
@@ -381,71 +650,119 @@ $('#mins').onblur=()=>{const i=$('#mins'),v=Math.round(+i.value.replace(',','.')
 $('#mins').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 
 /* ---- Acțiuni ---- */
-const ACT={start,pause,stop:()=>{const f=S.timer.mode==='focus';if(!f&&S.timer.mode==='long')S.timer={...S.timer,n:0};stop('focus')},
+const NEW={exam:{},ch:{},pt:{},cls:{}};
+const ACT={start,pause,more,big:()=>{bigOn=true;showBig();paint()},hv:()=>{hv=hv==='w'?'m':'w';render()},
+ psave:()=>save({set:{...S.set,pre:[...S.set.pre,[S.set.focus,S.set.short,S.set.long]]}}),
+ medit:()=>openF('subj',S.subj.find(m=>m.id===mid)),mstart:()=>focusOn({subj:mid}),stop:()=>{const f=S.timer.mode==='focus';if(!f&&S.timer.mode==='long')S.timer={...S.timer,n:0};stop('focus')},
  late:()=>{const d=today(),old=S.tasks;save({tasks:old.map(t=>!t.done&&t.date&&t.date<d?{...t,date:d}:t)});toast('Restanțele sunt acum pe azi.','Anulează',()=>save({tasks:old}))}};
 document.addEventListener('click',e=>{
- if(S.timer.end&&S.set.sound&&(!ac||ac.state!=='running')){unlock();if(!q.length)ringAt(Math.max(0,S.timer.end-Date.now())/1000)}
+ if(S.timer.end&&(!ac||ac.state!=='running')){unlock();hum();if(!q.length)ringAt(Math.max(0,S.timer.end-Date.now())/1000)}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t)go(d.t);else if(d.m){week=addD(week,+d.m);render()}else if(d.a)ACT[d.a]();else if(d.j)nudge(+d.j);
+ if(d.t)go(d.t);else if(d.m){if(tab==='hab'&&hv==='m'){const x=new Date(+mon.slice(0,4),+mon.slice(5)-1+ +d.m,1);mon=ymd(x).slice(0,7)}else week=addD(week,7*d.m);render()}else if(d.a)ACT[d.a]();else if(d.j)nudge(+d.j);else if(d.star)star(d.star);else if(d.mat){mid=d.mat;go('mat')}else if(d.sw){sw=+d.sw;render()}
+ else if(d.new)openF(d.new);else if(d.cls)openF('cls',S.cls.find(x=>x.id===d.cls));
+ else if(d.it){const[k,id]=d.it.split(':'),x=listOf(k,mid).find(y=>y.id===id);if(x)openF(k,x)}
+ else if(d.lv)save({subj:S.subj.map(m=>m.id===mid?{...m,ch:m.ch.map(c=>c.id===d.lv?{...c,l:(c.l+1)%3}:c)}:m)});
+ else if(d.pre){const[focus,short,long]=S.set.pre[d.pre];save({set:{...S.set,focus,short,long}})}
+ else if(d.px)save({set:{...S.set,pre:S.set.pre.filter((_,i)=>i!==+d.px)}});
+ else if(b.closest('#sp')){per=+d.v;render()}else if(b.closest('#op'))save({sch:{...S.sch,ref:monday(today()),par:+d.v}});
+ else if(d.snap)restore(d.snap);
  else if(d.task){const t=S.tasks.find(x=>x.id===d.task);if(t)openF('task',t)}
- else if(d.day)openF('task',null,{date:d.day});
+ else if(d.day&&b.closest('.pd'))openF('task',null,{date:d.day,pick:1});
  else if(d.habit){const h=S.habits.find(x=>x.id===d.habit);if(h)openF('habit',h)}
- else if(d.h)save({habits:S.habits.map(h=>{if(h.id!==d.h)return h;const days={...h.days};if(days[d.d])delete days[d.d];else days[d.d]=1;return{...h,days}})})});
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d.done)check(d.done,e.target.checked);
+ else if(d.h)tick(d.h,d.d)});
+function tick(id,x){save({habits:S.habits.map(h=>{if(h.id!==id)return h;const days={...h.days};if(days[x])delete days[x];else days[x]=1;return{...h,days}})})}
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.done)check(d.done,e.target.checked);else if(d.hd)tick(d.hd,today());
+ else if(d.s){save({sch:{...S.sch,[d.s]:e.target.value}});if(S.sch.offA&&S.sch.offB&&S.sch.offB<S.sch.offA)toast('Vacanța se termină înainte să înceapă. Verifică datele.')}
  else if(d.c){save({set:{...S.set,[d.c]:e.target.checked}});if(d.c==='awake')lock();if(d.c==='sound'){if(!e.target.checked)hush();else{unlock();ringAt(0);q=[];if(S.timer.end)ringAt((S.timer.end-Date.now())/1000)}}}});
 $('#md').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==S.timer.mode)idle()?T({mode:v}):stop(v)};
-$('#add').onclick=()=>openF(tab==='hab'?'habit':'task',null,tab==='plan'?{date:week<=today()&&today()<=addD(week,6)?today():week}:{});
-$('#task').onchange=e=>{const v=e.target.value;e.target.blur();T({task:v})};
+$('#add').onclick=()=>openF(tab==='hab'?'habit':'task',null,{pick:1,...(tab==='plan'?{date:week<=today()&&today()<=addD(week,6)?today():week}:tab==='azi'?{date:today()}:tab==='mat'?{subj:mid}:{})});
+$('#task').onchange=e=>{const v=e.target.value;e.target.blur();T({task:v[0]==='t'?v.slice(2):'',subj:v[0]==='s'?v.slice(2):''})};
+$('#bg').onchange=e=>{const v=e.target.value;e.target.blur();save({set:{...S.set,bg:v}});preview()};
+$('#vol').oninput=e=>{save({set:{...S.set,vol:+e.target.value}});if(bg)bg.g.gain.setTargetAtTime(loud(),ac.currentTime,.05);else if(S.set.bg!=='off')preview()};
+$('#nf').onsubmit=e=>{e.preventDefault();$('#ni').blur()};
+$('#ni').onblur=()=>{const id=S.timer.nid,v=$('#ni').value.trim(),l=S.log.find(x=>x.id===id);if(l&&(l.note||'')!==v){save({log:S.log.map(x=>x.id===id?{...x,note:v}:x)});if(v)toast('Notat.')}};
+$('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mi').value.trim();if(!v)return;$('#mi').value='';save({subj:[...S.subj,{id:uid(),ts:Date.now(),name:v,pass:50,total:100,ch:[],ex:[],pt:[]}]})};
+$('#hf').onsubmit=e=>{e.preventDefault();const v=$('#hi').value.trim();if(!v)return;$('#hi').value='';save(patch('ch',[...listOf('ch',mid),{id:uid(),ts:Date.now(),t:v,l:0}],mid))};
+$$('[data-p2]').forEach(i=>{i.oninput=()=>{const k=i.dataset.p2,v=i.value.trim()===''?NaN:+i.value.replace(',','.');if(v>=0&&(k==='pass'||v>0))save({subj:S.subj.map(m=>m.id===mid?{...m,[k]:v}:m)})};i.onblur=()=>setTimeout(render)});
 $('#tdone').onclick=()=>check(S.timer.task,true);
-$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;$('#ti').value='';const id=uid();save({tasks:[...S.tasks,{id,ts:Date.now(),text:v,date:'',time:'',done:''}]});
+$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;$('#ti').value='';const id=uid();save({tasks:[...S.tasks,{id,ts:Date.now(),text:v,date:'',time:'',subj:'',done:''}]});
  toast('Adăugată la Oricând.','Pune-o azi',()=>save({tasks:S.tasks.map(t=>t.id===id?{...t,date:today()}:t)}))};
 $$('[data-k]').forEach(i=>{i.oninput=()=>{const k=i.dataset.k,v=Math.round(+i.value.replace(',','.'));if(v>=LIM[k][0]&&v<=LIM[k][1])save({set:{...S.set,[k]:v}})};i.onblur=()=>setTimeout(renderSet)});
 
-/* ---- Google Calendar: vorbim cu scriptul din contul tău (calendar.gs). Adresa lui stă doar aici, nu și în backup. ---- */
+/* ---- Google: vorbim cu scriptul din contul tău (calendar.gs). Adresa lui stă doar aici, nu și în backup. ---- */
 const CAL_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
 let busy=false,again=false,qs=0,sent='',calErr='';
-// Trimitem sarcinile cu oră din ultimele 14 zile încoace. Fiecare ține o oră în calendar.
-const calTasks=()=>{const a=addD(today(),-14),b=addD(today(),365);return S.tasks.filter(t=>t.time&&t.date>=a&&t.date<b).map(t=>({id:t.id,text:t.text,done:!!t.done,start:+new Date(t.date+'T'+t.time),min:60}))};
+// În calendar trimitem ce are oră: sarcinile și examenele, plus orarul de acum două săptămâni până peste două.
+const calTasks=()=>{const a=addD(today(),-14),b=addD(today(),365),ms=(d,h)=>+new Date(d+'T'+h),ok=x=>x.time&&x.date>=a&&x.date<b;
+ return[...S.tasks.filter(ok).map(t=>({id:t.id,text:t.text,done:!!t.done,start:ms(t.date,t.time),min:60})),
+  ...exams().filter(ok).map(e=>({id:e.id,text:e.t+', '+e.sub,done:false,start:ms(e.date,e.time),min:120})),
+  ...(S.cls.length?Array.from({length:29},(_,i)=>addD(a,i)).flatMap(d=>clsOn(d).map(c=>({id:c.id+'@'+d,text:[c.t,sName(c.subj),c.room&&'sala '+c.room].filter(Boolean).join(', '),done:false,start:ms(d,c.a),min:Math.round((ms(d,c.b)-ms(d,c.a))/MIN)}))):[])]};
 const changed=()=>JSON.stringify(calTasks())!==sent;
-function queue(){if(!S.cal.url||!changed())return;clearTimeout(qs);qs=setTimeout(()=>sync(),1200)}
-async function sync(url=S.cal.url,last=false){
+function queue(){if(!S.cal.url||!(S.cal.v>2&&S.cal.dirty||changed()))return;clearTimeout(qs);qs=setTimeout(()=>sync(),1500)}
+
+// Datele aplicației merg comprimate la script, iar scriptul le ține în contul tău.
+const docOf=(x=S)=>({...Object.fromEntries(DOC.map(k=>[k,[...x[k]].sort((a,b)=>a.ts-b.ts||(a.id<b.id?-1:1))])),set:x.set,sch:x.sch,del:x.del});
+async function pack(o){const u=new TextEncoder().encode(JSON.stringify(o)),z=!!window.CompressionStream,c=z?new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()):u;let t='';
+ for(let i=0;i<c.length;i+=32768)t+=String.fromCharCode.apply(null,c.subarray(i,i+32768));return(z?'z':'j')+btoa(t)}
+async function unpack(t){if(!t)return{};const u=Uint8Array.from(atob(t.slice(1)),c=>c.charCodeAt(0));return JSON.parse(await new Response(t[0]==='z'?new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')):u).text())}
+// La fiecare lucru câștigă schimbarea mai nouă; ce s-a șters după ultima schimbare rămâne șters.
+function merge(a,b){const del={...b.del},o={del},old=Date.now()-180*864e5;for(const id in a.del)del[id]=Math.max(a.del[id],del[id]||0);
+ for(const k of DOC){const m=new Map(b[k].map(x=>[x.id,x]));for(const x of a[k]){const y=m.get(x.id);if(!y||(x.u||0)>=(y.u||0))m.set(x.id,x)}o[k]=[...m.values()].filter(x=>!(del[x.id]>=(x.u||x.ts||0)));for(const x of o[k])delete del[x.id]}
+ for(const k of ONE)o[k]=(a[k].u||0)>=(b[k].u||0)?a[k]:b[k];
+ for(const id in del)if(del[id]<old)delete del[id];
+ return docOf(o)}
+async function ask(url,q,last){const body=JSON.stringify(q),r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!!last&&body.length<6e4,signal:AbortSignal.timeout?.(60000)}),d=await r.json();if(!d.ok)throw Error(d.error||'răspuns neașteptat');return d}
+const why=e=>!navigator.onLine?'Fără internet acum.':e instanceof TypeError||e instanceof SyntaxError?'Scriptul nu răspunde. Verifică adresa și ca la „Who has access” să fie „Anyone”.':e.name==='TimeoutError'?'Google n-a răspuns la timp. Mai încearcă.':'Google a răspuns cu o eroare: '+e.message;
+async function sync(url=S.cal.url,last=false,force=false){
  clearTimeout(qs);qs=0;if(!url||!ready)return false;if(busy){again=true;return false}
- busy=true;calErr='';renderCal();let ok=false;
- const ms=n=>+new Date(addD(today(),n)+'T00:00'),tasks=calTasks(),body=JSON.stringify({from:ms(-14),show:ms(92),to:ms(366),tasks});
- try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:last&&body.length<6e4,signal:AbortSignal.timeout?.(45000)}),d=await r.json();
-  if(!d.ok||!Array.isArray(d.events))throw Error(d.error||'răspuns neașteptat');
-  ok=true;sent=JSON.stringify(tasks);busy=false;if(url===S.cal.url||!S.cal.url&&url===joining)save({cal:{url,at:Date.now(),ev:d.events.filter(okEv)}})}
- catch(e){console.warn(e);calErr=!navigator.onLine?'Fără internet acum.':e instanceof TypeError||e instanceof SyntaxError?'Scriptul nu răspunde. Verifică adresa și ca la „Who has access” să fie „Anyone”.':e.name==='TimeoutError'?'Google n-a răspuns la timp. Mai încearcă.':'Google a răspuns cu o eroare: '+e.message}
+ busy=true;calErr='';renderCal();let ok=false;const link=!S.cal.url,ms=n=>+new Date(addD(today(),n)+'T00:00');
+ try{let base=S.cal.rev,dirty=S.cal.dirty||link,ver=S.cal.v;
+  for(let i=0;;i++){
+   if(i>4)throw Error('datele se schimbă prea des pe celălalt dispozitiv');
+   const e0=edits,tasks=calTasks(),ts=JSON.stringify(tasks),v3=ver>2,read=link||force||!v3||Date.now()-S.cal.er>120000;
+   const d=await ask(url,{v:3,base,day:today(),from:ms(-14),show:ms(92),to:ms(366),read,...(dirty?{doc:await pack(docOf())}:{}),...(!v3||ts!==sent?{tasks}:{})},last);
+   if(url!==S.cal.url&&url!==joining)break;
+   if(d.conflict){const theirs=norm(await unpack(d.doc)),m=merge(docOf(),theirs);base=d.rev;dirty=JSON.stringify(m)!==JSON.stringify(docOf(theirs));save(m,true);continue}
+   sent=ts;if(d.v>2&&ver<3){ver=3;if(!dirty){dirty=true;continue}} // scriptul tocmai a fost actualizat: trimitem și datele
+   ok=true;busy=false;save({cal:{...S.cal,url,at:Date.now(),v:d.v||2,rev:d.rev||0,dirty:edits!==e0,...(d.events?{er:Date.now(),ev:d.events.filter(okEv)}:{})}},true);if(edits!==e0)again=true;break}}
+ catch(e){console.warn(e);calErr=why(e)}
  busy=false;renderCal();if(again){again=false;queue()}return ok}
+$('#cb').onclick=async()=>{const b=$('#cl');b.innerHTML='<p class="mut sm" style="padding:10px 0">Caut copiile…</p>';
+ try{const d=await ask(S.cal.url,{v:3,list:true});b.innerHTML=(d.days||[]).map(x=>`<div class="fld"><span>${esc(cap(fmt(x,{weekday:'long',day:'numeric',month:'long'})))}</span><button class="act" data-snap="${esc(x)}">Restaurează</button></div>`).join('')||'<p class="mut sm" style="padding:10px 0">Încă nu e nicio copie. Prima se face după o zi de folosire.</p>'}
+ catch(e){b.innerHTML='';toast(why(e))}};
+function restore(day){toast(`Înlocuiești tot, pe toate dispozitivele, cu datele din ${fmt(day,{day:'numeric',month:'long'})}?`,'Înlocuiește',async()=>{
+ try{const d=await ask(S.cal.url,{v:3,get:day});if(!d.doc)throw Error('copia nu mai există');const x=norm(await unpack(d.doc));save(Object.fromEntries([...DOC,...ONE].map(k=>[k,x[k]])));toast('Datele au fost restaurate.')}catch(e){toast(why(e))}})}
 let joining='';
 $('#cf').onsubmit=async e=>{e.preventDefault();const u=$('#cu').value.trim().replace(/[?#].*$/,'');if(busy)return;
  if(!CAL_URL.test(u))return toast('Adresa trebuie să înceapă cu https://script.google.com/macros/ și să se termine în /exec.');
- $('#cu').blur();joining=u;const ok=await sync(u);joining='';if(ok){$('#cu').value='';toast('Conectat la Google Calendar.')}else{toast(calErr);calErr=''}renderCal()};
-$('#cy').onclick=async()=>{if(await sync())toast('Sincronizat.')};
-$('#cx').onclick=()=>toast('Deconectezi Google Calendar? Evenimentele dispar din Plan.','Deconectează',()=>{clearTimeout(qs);calErr='';sent='';save({cal:{url:'',at:0,ev:[]}})});
+ $('#cu').blur();joining=u;const ok=await sync(u);joining='';if(ok){$('#cu').value='';toast(S.cal.v>2?'Conectat. Datele se țin de acum la fel pe toate dispozitivele.':'Conectat la Google Calendar.')}else{toast(calErr);calErr=''}renderCal()};
+$('#cy').onclick=async()=>{if(await sync(undefined,false,true))toast('Sincronizat.')};
+$('#cx').onclick=()=>toast('Deconectezi Google? Evenimentele dispar din Plan, iar datele rămân doar pe dispozitivul ăsta.','Deconectează',()=>{clearTimeout(qs);calErr='';sent='';save({cal:norm({}).cal},true)});
 addEventListener('online',()=>{if(S.cal.url)sync()});
 // Dacă închizi aplicația imediat după ce ai scris o sarcină, o trimitem înainte să adoarmă telefonul.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&qs)sync(undefined,true)});
+// Cât stă deschisă, întreabă la 3 minute dacă s-a schimbat ceva pe celălalt dispozitiv.
+setInterval(()=>{if(!document.hidden&&S.cal.url&&!busy&&Date.now()-S.cal.at>180000&&$('#sheet').hidden)sync()},30000);
 
 /* ---- Backup ---- */
 async function out(name,text,type){
  const file=new File([text],name,{type});
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true}
-$('#eb').onclick=async()=>{const{tasks,habits,log,set}=S;if(await out(`timp-backup-${today()}.json`,JSON.stringify({app:'timp',v:1,tasks,habits,log,set}),'application/json'))save({set:{...S.set,lastBackup:today()}})};
+$('#eb').onclick=async()=>{if(await out(`timp-backup-${today()}.json`,JSON.stringify({app:'timp',v:3,...docOf(),del:undefined}),'application/json'))save({set:{...S.set,lastBackup:today()}})};
 $('#ib').onclick=()=>$('#imp').click();
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
  try{d=JSON.parse(await f.text());if(d.app!=='timp')throw 0;d=norm(d)}catch{return toast('Fișierul nu e un backup al aplicației Timp.')}
- toast(`Înlocuiești tot ce ai acum cu backup-ul (${cnt(d.tasks.length,'o sarcină','sarcini')}, ${cnt(d.habits.length,'un obicei','obiceiuri')})?`,'Înlocuiește',()=>{hush();save({...d,cal:S.cal});lock();toast('Backup importat.')})};
-$('#wipe').onclick=()=>toast('Ștergi toate datele? Nu se poate anula.','Șterge tot',()=>{hush();save(norm({}));lock();toast('Datele au fost șterse.')});
+ toast(`Înlocuiești tot ce ai acum cu backup-ul (${cnt(d.tasks.length,'o sarcină','sarcini')}, ${cnt(d.habits.length,'un obicei','obiceiuri')})?`,'Înlocuiește',()=>{hush();save({...Object.fromEntries([...DOC,...ONE].map(k=>[k,d[k]])),timer:d.timer});lock();toast('Backup importat.')})};
+$('#wipe').onclick=()=>toast(S.cal.v>2?'Ștergi toate datele de pe dispozitivul ăsta? Copia din contul Google rămâne.':'Ștergi toate datele? Nu se poate anula.','Șterge tot',()=>{hush();save(norm({}),true);lock();toast('Datele au fost șterse.')});
 if(window.top!==window)$('#bk').hidden=$('#gc').hidden=true;
 
 /* ---- Pornire ---- */
 function day(){if(week===monday(seen))week=monday(today());seen=today();if(idle()&&S.timer.day!==seen&&S.timer.n)T({n:0,mode:'focus'});else render()}
 // Cât timp datele nu s-au citit, save() refuză să scrie, ca să nu le suprascrie.
-async function wake(){try{const d=await load();S=norm(d);ready=true;if(!Object.values(d).some(Boolean)&&window.DEMO)save(norm(window.DEMO(today,addD)));if(S.timer.end&&S.timer.end<=Date.now())finish();else if(S.timer.end&&ac){unlock();ringAt((S.timer.end-Date.now())/1000)}day();lock();if(S.cal.url&&(changed()||Date.now()-S.cal.at>120000))sync()}
+async function wake(){try{const d=await load();S=norm(d);ready=true;if(!Object.values(d).some(Boolean)&&window.DEMO)save(norm(window.DEMO(today,addD)),true);if(S.timer.end&&S.timer.end<=Date.now())finish();else if(S.timer.end&&ac){unlock();ringAt((S.timer.end-Date.now())/1000)}day();lock();if(S.cal.url&&(S.cal.dirty||changed()||Date.now()-S.cal.at>60000))sync()}
  catch(e){console.error(e);toast('Nu pot citi datele. Închide aplicația și deschide-o din nou.');render()}}
-render();wake();navigator.storage?.persist?.();
+go('azi');wake().then(()=>{if(!idle())go('timer')});navigator.storage?.persist?.();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 if('serviceWorker'in navigator&&window.top===window){const sw=navigator.serviceWorker,had=/\/timp\/sw\.js$/.test(sw.controller?.scriptURL||'');
  sw.addEventListener('controllerchange',()=>{if(!had)return;if($('#sheet').hidden)location.reload();else fresh=true});
