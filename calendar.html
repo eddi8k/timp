@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timp și Google Calendar</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fff;--fg:#000;--mut:#6b6b6b;--line:#e4e4e4;--soft:#f2f2f2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mut:#9a9a9a;--line:#2b2b2b;--soft:#1a1a1a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:600px;margin:0 auto;padding:16px 20px 48px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.4px;margin:12px 0 8px}
+h2{font-size:17px;margin:32px 0 4px}
+.mut{color:var(--mut)}
+a{color:inherit;text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+ol{list-style:none;padding:0;margin-top:20px;counter-reset:n}
+li{counter-increment:n;position:relative;padding:14px 0 14px 44px;border-top:1px solid var(--line)}
+li::before{content:counter(n);position:absolute;left:0;top:13px;width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px;display:grid;place-items:center}
+li p+p{margin-top:6px}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;margin-top:10px;background:var(--fg);color:var(--bg);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+pre{background:var(--soft);border-radius:10px;padding:14px;margin-top:10px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:320px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">‹ Înapoi la Timp</a>
+<h1>Leagă Timp de Google Calendar</h1>
+<p class="mut">Se face o singură dată, mai ușor de pe laptop. Butoanele Google sunt date în engleză; dacă ai contul în română, sunt în același loc.</p>
+<ol>
+<li><p>Copiază scriptul.</p><button class="btn" id="cp">Copiază scriptul</button></li>
+<li><p>Deschide un proiect nou și conectează-te cu contul în care ai calendarul. Alege-l pe cel personal, nu pe cel de la facultate.</p><a class="btn" href="https://script.google.com/create" target="_blank" rel="noopener">Deschide Google Apps Script</a></li>
+<li><p>Șterge tot ce scrie în editor, lipește scriptul și salvează cu <b>Ctrl+S</b> (pe Mac, <b>Cmd+S</b>).</p></li>
+<li><p>Sus în dreapta, apasă <b>Deploy</b>, apoi <b>New deployment</b>. Lângă „Select type” apasă rotița și alege <b>Web app</b>.</p></li>
+<li><p>La <b>Execute as</b> lasă contul tău (Me). La <b>Who has access</b> alege <b>Anyone</b>. Apoi <b>Deploy</b>.</p><p class="mut">„Anyone” înseamnă că scriptul răspunde oricui îi știe adresa. De aceea o ții doar pentru tine.</p></li>
+<li><p>Apasă <b>Authorize access</b> și alege-ți contul. Google te poate avertiza că aplicația nu e verificată, fiindcă scriptul e făcut de tine: apasă <b>Advanced</b>, apoi <b>Go to…</b> și permite accesul la calendar.</p></li>
+<li><p>Copiază adresa de la <b>Web app</b>. Se termină în <b>/exec</b>. Trimite-ți-o pe telefon, de exemplu într-un mail către tine.</p></li>
+<li><p>Pe telefon, deschide Timp de pe iconiță, mergi la <b>Setări → Google Calendar</b>, lipește adresa și apasă <b>Conectează</b>.</p><p class="mut">Conectează un singur dispozitiv. Dacă legi și laptopul, cele două își șterg una alteia sarcinile din calendar.</p></li>
+</ol>
+<h2>Ce face scriptul</h2>
+<p>Citește evenimentele din calendarele tale bifate și trece sarcinile cu oră într-un calendar nou, numit „Timp”. În celelalte calendare nu scrie nimic.</p>
+<h2>Cum renunți</h2>
+<p>În Timp apeși „Deconectează”. Ca adresa să nu mai meargă deloc, în Apps Script mergi la <b>Deploy → Manage deployments</b> și arhivezi legătura. Calendarul „Timp” îl poți șterge din Google Calendar.</p>
+<details style="margin-top:20px"><summary>Vezi scriptul</summary><pre id="src">Se încarcă…</pre></details>
+</main>
+<script>
+const pre=document.getElementById('src'),b=document.getElementById('cp');
+const ok=fetch('calendar.gs',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>pre.textContent=t);
+ok.catch(()=>pre.textContent='Nu s-a încărcat. Reîncarcă pagina.');
+b.onclick=async()=>{try{await ok;await navigator.clipboard.writeText(pre.textContent);b.textContent='Copiat'}
+ catch{document.querySelector('details').open=true;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selectat mai jos: copiază-l cu Ctrl+C'}
+ setTimeout(()=>b.textContent='Copiază scriptul',4000)};
+</script>
+</body>
+</html>

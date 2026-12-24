@@ -44,6 +44,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .pair .btn{flex:1}.pair .btn2{flex:none;width:auto;padding:13px 20px}
 .act{font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:44px;flex:none}
 .done{color:var(--mut)}
+.how{color:inherit;display:inline-flex;align-items:center;margin-top:6px}
 input[type=checkbox]{width:24px;height:24px;flex:none;border:2px solid var(--mid);border-radius:6px;display:grid;place-items:center;cursor:pointer}
 input[type=checkbox]:checked{border-color:var(--fg);background:var(--fg)}
 input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1.5px) rotate(45deg)}
@@ -90,6 +91,8 @@ details[open] summary::after{transform:rotate(225deg);margin-top:3px}
 .pd.now .n b{background:var(--fg);color:var(--bg)}
 .pd .task{border:0;margin-left:8px}
 .pd .ic{margin-right:-12px;color:var(--mut)}
+/* Un eveniment din Google n-are bifă, doar un punct */
+.ev .c{cursor:default}.ev .c::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mid)}
 /* Obiceiuri */
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
 .wk span{font-size:14px;color:var(--mut)}
@@ -167,6 +170,12 @@ input::-webkit-date-and-time-value{text-align:right}
  <label class="fld"><span>Sunet la final</span><input type="checkbox" data-c="sound"></label>
  <label class="fld"><span>Ecranul rămâne aprins</span><input type="checkbox" data-c="awake"></label>
  <p class="mut sm" style="margin-top:12px">Timerul sună doar cu aplicația deschisă pe ecran. Dacă blochezi telefonul, timpul se socotește corect, dar nu se aude nimic la final.</p>
+ <div id="gc">
+  <h2>Google Calendar</h2>
+  <p class="mut sm" id="cs" role="status"></p>
+  <form id="cf"><label class="fld"><span>Adresa</span><input id="cu" type="url" inputmode="url" placeholder="script.google.com/…" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-weight:400"></label><button class="btn">Conectează</button><a class="act how" href="calendar.html">Cum fac asta, pas cu pas</a></form>
+  <div id="cn"><button class="btn2" id="cy">Sincronizează acum</button><button class="act mut" id="cx" style="margin-top:6px">Deconectează</button></div>
+ </div>
  <div id="bk">
   <h2>Backup</h2>
   <p class="mut sm" id="lb"></p>
@@ -175,7 +184,7 @@ input::-webkit-date-and-time-value{text-align:right}
   <input type="file" id="imp" accept=".json,application/json" hidden>
  </div>
  <button class="act mut" id="wipe" style="margin-top:20px">Șterge toate datele</button>
- <p class="mut sm">Versiunea 1</p>
+ <p class="mut sm">Versiunea 2</p>
 </section>
 </main>
 <nav><div>
@@ -206,10 +215,10 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let db;
 const open=()=>db=new Promise((ok,no)=>{const r=indexedDB.open('timp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{r.result.onclose=()=>db=null;ok(r.result)};r.onerror=()=>no(r.error)});
 async function store(mode,fn){for(let i=0;;i++)try{const d=await(db||open());return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q);t.onerror=t.onabort=()=>no(t.error)})}catch(e){db=null;if(i)throw e}}
-const KEYS=['tasks','habits','log','set','timer'];
+const KEYS=['tasks','habits','log','set','timer','cal'];
 const load=async()=>Object.fromEntries((await store('readonly',s=>KEYS.map(k=>[k,s.get(k)]))).map(([k,q])=>[k,q.result]));
 // Ecranul se schimbă imediat, iar scrierea merge în urma lui. Dacă nu reușește, spunem.
-function save(p){if(!ready)return;Object.assign(S,p);render();store('readwrite',s=>{for(const k in p)s.put(p[k],k)}).catch(e=>{console.error(e);toast('Nu s-a salvat. Închide aplicația și deschide-o din nou.')})}
+function save(p){if(!ready)return;Object.assign(S,p);render();if(p.tasks)queue();store('readwrite',s=>{for(const k in p)s.put(p[k],k)}).catch(e=>{console.error(e);toast('Nu s-a salvat. Închide aplicația și deschide-o din nou.')})}
 
 /* ---- Date și formate ---- */
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -225,10 +234,11 @@ const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const SET={focus:25,short:5,long:15,every:4,auto:true,sound:true,awake:true},LIM={focus:[1,180],short:[1,60],long:[1,120],every:[2,10]};
-const DAY=/^\d{4}-\d\d-\d\d$/;
+const DAY=/^\d{4}-\d\d-\d\d$/,okEv=e=>e&&typeof e.t==='string'&&(DAY.test(e.d0)&&DAY.test(e.d1)||e.a>0&&e.b>=e.a);
 function norm(d){const set={...SET,...d.set};for(const k in LIM)if(!(set[k]>=LIM[k][0]&&set[k]<=LIM[k][1]))set[k]=SET[k];
  return{tasks:(d.tasks||[]).filter(t=>t&&t.id&&t.text),habits:(d.habits||[]).filter(h=>h&&h.id&&h.name&&h.goal>0).map(h=>({...h,days:h.days||{}})),log:(d.log||[]).filter(l=>l&&DAY.test(l.d)&&l.min>0),set,
-  timer:{mode:'focus',end:0,left:0,len:0,task:'',n:0,day:'',...d.timer}}}
+  timer:{mode:'focus',end:0,left:0,len:0,task:'',n:0,day:'',...d.timer},
+  cal:{url:'',at:0,...d.cal,ev:(d.cal?.ev||[]).filter(okEv)}}}
 let S=norm({}),ready=false,tab='timer',week=monday(today()),seen=today(),edit=null,F={},fresh=false;
 
 /* ---- Timer. Ținem minte ora la care se termină, nu secundele, deci merge corect și dacă telefonul adoarme. ---- */
@@ -300,9 +310,14 @@ function renderTodo(){
  $('#tl').innerHTML=(o.length?g('Restante',late,'<button class="act" data-a="late" style="margin:20px 0 -8px">Mută pe azi</button>')+g('Azi',o.filter(t=>t.date===d))+g('Urmează',o.filter(t=>t.date>d))+g('Oricând',o.filter(t=>!t.date))
   :`<p class="mut" style="padding:20px 0">${S.tasks.length?'Ai terminat tot.':'Scrie sus ce ai de făcut. Dacă apeși apoi pe sarcină, îi poți pune o zi și o oră, iar ea apare și în Plan.'}</p>`)
   +(fin.length?`<details${op?' open':''}><summary>Terminate în ultimele 7 zile: ${fin.length}</summary>${fin.map(t=>row(t,'list')).join('')}</details>`:'')}
+// Evenimentele din Google care cad în ziua d
+function eventsOn(d){const a=+new Date(d+'T00:00'),b=+new Date(addD(d,1)+'T00:00');
+ return S.cal.ev.filter(e=>e.d0?e.d0<=d&&d<e.d1:e.a<b&&(e.b>a||e.a===e.b&&e.a>=a)).map(e=>{const st=e.a>=a,en=e.b<=b;
+  return{t:e.t,time:!e.d0&&st?hm(e.a):'',w:e.d0||!st&&!en?'toată ziua':!st?'până la '+hm(e.b):en&&e.b>e.a?hm(e.a)+'–'+hm(e.b):en?hm(e.a):'de la '+hm(e.a)}})}
+const evRow=e=>`<div class="task ev"><span class="c"></span><div class="t">${esc(e.t)}<span class="mut sm">${e.w}</span></div></div>`;
 function renderPlan(){
- const d=today();$('#pl').innerHTML=WD.map((l,i)=>{const x=addD(week,i),a=S.tasks.filter(t=>t.date===x).sort(byTime);
-  return`<div class="pd${x===d?' now':x<d?' past':''}"><div class="n">${l}<b>${+x.slice(8)}</b></div><div>${a.map(t=>row(t,'plan')).join('')}</div><button class="ic" data-day="${x}" aria-label="Adaugă ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`}).join('')}
+ const d=today();$('#pl').innerHTML=WD.map((l,i)=>{const x=addD(week,i),a=[...eventsOn(x).map(e=>[e.time,evRow(e)]),...S.tasks.filter(t=>t.date===x).sort(byTime).map(t=>[t.time||'99',row(t,'plan')])].sort((p,q)=>p[0].localeCompare(q[0]));
+  return`<div class="pd${x===d?' now':x<d?' past':''}"><div class="n">${l}<b>${+x.slice(8)}</b></div><div>${a.map(y=>y[1]).join('')}</div><button class="ic" data-day="${x}" aria-label="Adaugă ${fmt(x,{weekday:'long',day:'numeric',month:'long'})}"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>`}).join('')}
 const inWeek=(h,w)=>WD.reduce((s,_,i)=>s+(h.days[addD(w,i)]?1:0),0);
 function streak(h){let n=0;
  if(h.goal>6){let x=today();if(!h.days[x])x=addD(x,-1);while(h.days[x]){n++;x=addD(x,-1)}return n>1?cnt(n,'','zile')+' la rând':''}
@@ -315,7 +330,11 @@ function renderHab(){
 function renderNav(){const lim=tab==='hab'&&week>=monday(today());$$('.mnav').forEach(e=>e.innerHTML=`<button class="ic" data-m="-7" aria-label="Săptămâna anterioară">${ARR(-1)}</button><span aria-live="polite">${wName(week)}</span><button class="ic" data-m="7" aria-label="Săptămâna următoare"${lim?' style="visibility:hidden"':''}>${ARR(1)}</button>`)}
 function renderSet(){
  $$('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=S.set[i.dataset.k]});$$('[data-c]').forEach(i=>i.checked=S.set[i.dataset.c]);
+ renderCal();
  $('#lb').textContent='Datele stau doar pe telefon. Exportă un backup o dată pe lună și păstrează fișierul în altă parte. '+(S.set.lastBackup?'Ultimul backup: '+fmt(S.set.lastBackup,{day:'numeric',month:'long',year:'numeric'})+'.':'Încă n-ai făcut niciunul.')}
+function renderCal(){const c=S.cal,on=!!c.url;$('#cf').hidden=on;$('#cn').hidden=!on;
+ $('#cs').textContent=busy?'Se sincronizează…':!on?'Evenimentele tale apar în Plan, iar sarcinile cu oră se trec în Google Calendar, într-un calendar numit „Timp”.'
+  :(calErr?calErr+' ':'')+(c.at?`Ultima sincronizare: ${dName(ymd(new Date(c.at))).toLowerCase()} la ${hm(c.at)}.`:'')+(calErr?'':' Sarcinile le schimbi din Timp, nu din Google.')}
 function render(){({timer:renderTimer,todo:renderTodo,plan:renderPlan,hab:renderHab,set:renderSet})[tab]();if(tab!=='timer')paint();renderNav()}
 function go(t){tab=t;week=monday(today());$$('nav [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});$$('main>section').forEach(s=>s.hidden=s.id!==t);render();scrollTo(0,0)}
 let tt;function toast(msg,label,fn){clearTimeout(tt);const b=$('#tb');$('#tm').textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('#toast').hidden=true;fn()};$('#toast').hidden=false;tt=setTimeout(()=>$('#toast').hidden=true,7000)}
@@ -382,6 +401,32 @@ $('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)ret
  toast('Adăugată la Oricând.','Pune-o azi',()=>save({tasks:S.tasks.map(t=>t.id===id?{...t,date:today()}:t)}))};
 $$('[data-k]').forEach(i=>{i.oninput=()=>{const k=i.dataset.k,v=Math.round(+i.value.replace(',','.'));if(v>=LIM[k][0]&&v<=LIM[k][1])save({set:{...S.set,[k]:v}})};i.onblur=()=>setTimeout(renderSet)});
 
+/* ---- Google Calendar: vorbim cu scriptul din contul tău (calendar.gs). Adresa lui stă doar aici, nu și în backup. ---- */
+const CAL_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
+let busy=false,again=false,qs=0,sent='',calErr='';
+// Trimitem sarcinile cu oră din ultimele 14 zile încoace. Fiecare ține o oră în calendar.
+const calTasks=()=>{const a=addD(today(),-14),b=addD(today(),365);return S.tasks.filter(t=>t.time&&t.date>=a&&t.date<b).map(t=>({id:t.id,text:t.text,done:!!t.done,start:+new Date(t.date+'T'+t.time),min:60}))};
+const changed=()=>JSON.stringify(calTasks())!==sent;
+function queue(){if(!S.cal.url||!changed())return;clearTimeout(qs);qs=setTimeout(()=>sync(),1200)}
+async function sync(url=S.cal.url,last=false){
+ clearTimeout(qs);qs=0;if(!url||!ready)return false;if(busy){again=true;return false}
+ busy=true;calErr='';renderCal();let ok=false;
+ const ms=n=>+new Date(addD(today(),n)+'T00:00'),tasks=calTasks(),body=JSON.stringify({from:ms(-14),show:ms(92),to:ms(366),tasks});
+ try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:last&&body.length<6e4,signal:AbortSignal.timeout?.(45000)}),d=await r.json();
+  if(!d.ok||!Array.isArray(d.events))throw Error(d.error||'răspuns neașteptat');
+  ok=true;sent=JSON.stringify(tasks);busy=false;if(url===S.cal.url||!S.cal.url&&url===joining)save({cal:{url,at:Date.now(),ev:d.events.filter(okEv)}})}
+ catch(e){console.warn(e);calErr=!navigator.onLine?'Fără internet acum.':e instanceof TypeError||e instanceof SyntaxError?'Scriptul nu răspunde. Verifică adresa și ca la „Who has access” să fie „Anyone”.':e.name==='TimeoutError'?'Google n-a răspuns la timp. Mai încearcă.':'Google a răspuns cu o eroare: '+e.message}
+ busy=false;renderCal();if(again){again=false;queue()}return ok}
+let joining='';
+$('#cf').onsubmit=async e=>{e.preventDefault();const u=$('#cu').value.trim().replace(/[?#].*$/,'');if(busy)return;
+ if(!CAL_URL.test(u))return toast('Adresa trebuie să înceapă cu https://script.google.com/macros/ și să se termine în /exec.');
+ $('#cu').blur();joining=u;const ok=await sync(u);joining='';if(ok){$('#cu').value='';toast('Conectat la Google Calendar.')}else{toast(calErr);calErr=''}renderCal()};
+$('#cy').onclick=async()=>{if(await sync())toast('Sincronizat.')};
+$('#cx').onclick=()=>toast('Deconectezi Google Calendar? Evenimentele dispar din Plan.','Deconectează',()=>{clearTimeout(qs);calErr='';sent='';save({cal:{url:'',at:0,ev:[]}})});
+addEventListener('online',()=>{if(S.cal.url)sync()});
+// Dacă închizi aplicația imediat după ce ai scris o sarcină, o trimitem înainte să adoarmă telefonul.
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&qs)sync(undefined,true)});
+
 /* ---- Backup ---- */
 async function out(name,text,type){
  const file=new File([text],name,{type});
@@ -391,14 +436,14 @@ $('#eb').onclick=async()=>{const{tasks,habits,log,set}=S;if(await out(`timp-back
 $('#ib').onclick=()=>$('#imp').click();
 $('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
  try{d=JSON.parse(await f.text());if(d.app!=='timp')throw 0;d=norm(d)}catch{return toast('Fișierul nu e un backup al aplicației Timp.')}
- toast(`Înlocuiești tot ce ai acum cu backup-ul (${cnt(d.tasks.length,'o sarcină','sarcini')}, ${cnt(d.habits.length,'un obicei','obiceiuri')})?`,'Înlocuiește',()=>{hush();save(d);lock();toast('Backup importat.')})};
+ toast(`Înlocuiești tot ce ai acum cu backup-ul (${cnt(d.tasks.length,'o sarcină','sarcini')}, ${cnt(d.habits.length,'un obicei','obiceiuri')})?`,'Înlocuiește',()=>{hush();save({...d,cal:S.cal});lock();toast('Backup importat.')})};
 $('#wipe').onclick=()=>toast('Ștergi toate datele? Nu se poate anula.','Șterge tot',()=>{hush();save(norm({}));lock();toast('Datele au fost șterse.')});
-if(window.top!==window)$('#bk').hidden=true;
+if(window.top!==window)$('#bk').hidden=$('#gc').hidden=true;
 
 /* ---- Pornire ---- */
 function day(){if(week===monday(seen))week=monday(today());seen=today();if(idle()&&S.timer.day!==seen&&S.timer.n)T({n:0,mode:'focus'});else render()}
 // Cât timp datele nu s-au citit, save() refuză să scrie, ca să nu le suprascrie.
-async function wake(){try{const d=await load();S=norm(d);ready=true;if(!Object.values(d).some(Boolean)&&window.DEMO)save(norm(window.DEMO(today,addD)));if(S.timer.end&&S.timer.end<=Date.now())finish();else if(S.timer.end&&ac){unlock();ringAt((S.timer.end-Date.now())/1000)}day();lock()}
+async function wake(){try{const d=await load();S=norm(d);ready=true;if(!Object.values(d).some(Boolean)&&window.DEMO)save(norm(window.DEMO(today,addD)));if(S.timer.end&&S.timer.end<=Date.now())finish();else if(S.timer.end&&ac){unlock();ringAt((S.timer.end-Date.now())/1000)}day();lock();if(S.cal.url&&(changed()||Date.now()-S.cal.at>120000))sync()}
  catch(e){console.error(e);toast('Nu pot citi datele. Închide aplicația și deschide-o din nou.');render()}}
 render();wake();navigator.storage?.persist?.();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
